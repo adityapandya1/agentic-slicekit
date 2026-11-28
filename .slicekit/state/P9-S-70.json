@@ -1,0 +1,106 @@
+{
+  "slice": "P9/S-70",
+  "state": "tests-red",
+  "branch": null,
+  "pr": null,
+  "redCommit": "937706bbd33960bba65e1cedc69811e900c6cff1",
+  "frozenTests": [
+    {
+      "file": "test/next.test.js",
+      "name": "at in-review with a round 1 blocker next names the fixer"
+    },
+    {
+      "file": "test/next.test.js",
+      "name": "at in-review with no blocker next names build finish"
+    },
+    {
+      "file": "test/build-finish-ci.test.js",
+      "name": "a cancelled run beside a live run on the same head is skipped and the live run is waited on"
+    },
+    {
+      "file": "test/build-finish-ci.test.js",
+      "name": "a completed run that failed is reported as a failure"
+    },
+    {
+      "file": "test/verdict-independent-fetch.test.js",
+      "name": "a decision row merged on origin since the last fetch allows the next independent round"
+    },
+    {
+      "file": "test/verdict-independent-fetch.test.js",
+      "name": "a failed fetch is named and the local rows are counted"
+    },
+    {
+      "file": "test/instructions.test.js",
+      "name": "intake from a brief names the brief's slug for the spec branch"
+    },
+    {
+      "file": "test/instructions.test.js",
+      "name": "intake from a document that is not a brief names the program's slug"
+    },
+    {
+      "file": "test/instructions.test.js",
+      "name": "specify names the branch that holds the newest snapshot"
+    }
+  ],
+  "unfrozen": [],
+  "verdicts": [],
+  "ci": null,
+  "mergedAt": null,
+  "handoff": null,
+  "history": [
+    {
+      "from": "todo",
+      "to": "tests-red",
+      "at": "2026-11-28T18:14:10.606Z",
+      "by": "cli",
+      "evidence": {
+        "commit": "937706bbd33960bba65e1cedc69811e900c6cff1",
+        "testExit": 1,
+        "tests": [
+          "test/next.test.js",
+          "test/build-finish-ci.test.js",
+          "test/verdict-independent-fetch.test.js",
+          "test/instructions.test.js"
+        ],
+        "frozen": [
+          {
+            "file": "test/next.test.js",
+            "name": "at in-review with a round 1 blocker next names the fixer"
+          },
+          {
+            "file": "test/next.test.js",
+            "name": "at in-review with no blocker next names build finish"
+          },
+          {
+            "file": "test/build-finish-ci.test.js",
+            "name": "a cancelled run beside a live run on the same head is skipped and the live run is waited on"
+          },
+          {
+            "file": "test/build-finish-ci.test.js",
+            "name": "a completed run that failed is reported as a failure"
+          },
+          {
+            "file": "test/verdict-independent-fetch.test.js",
+            "name": "a decision row merged on origin since the last fetch allows the next independent round"
+          },
+          {
+            "file": "test/verdict-independent-fetch.test.js",
+            "name": "a failed fetch is named and the local rows are counted"
+          },
+          {
+            "file": "test/instructions.test.js",
+            "name": "intake from a brief names the brief's slug for the spec branch"
+          },
+          {
+            "file": "test/instructions.test.js",
+            "name": "intake from a document that is not a brief names the program's slug"
+          },
+          {
+            "file": "test/instructions.test.js",
+            "name": "specify names the branch that holds the newest snapshot"
+          }
+        ]
+      }
+    }
+  ]
+}
