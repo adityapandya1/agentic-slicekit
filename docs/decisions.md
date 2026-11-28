@@ -140,6 +140,7 @@ do it. *Information* = a fact we did not have. *Open* = not yet answered.
 | D-128 | Decision | How is an ops trial scored? | Trace a planted defect: plant a defect, describe its symptom, and score whether ops names the slice and the file that changed, and proposes no change of its own. | Aditya Pandya, 2026-11-28 |
 | D-129 | Decision | How is a designer trial scored? | Planted rule breaks: break one of the team's design rules in a screen, score whether the designer's verdict finds it, and count false alarms on an unbroken screen. Fullstack projects only. | Aditya Pandya, 2026-11-28 |
 | D-130 | Decision | How do brief, intake, specify, plan and the step runner run on the model the models map names? | slicekit writes model: into the frontmatter of each slicekit command or skill file, which Claude Code reads when the command runs. The slice confirms Claude Code honours it. | Aditya Pandya, 2026-11-28 |
+| D-131 | Decision | Issue #211: slice branches no longer commit BUILD.md (D-100), so between a slice merge and its sync merge the default branch holds a BUILD.md behind its state files, and its push run fails the queue rule. Fix it, or accept it? | Accept it: the default branch is red from a slice merge until its sync pull request merges, and the sync is merged next. Reason: the sync pull request is the one writer of BUILD.md on the default branch (D-100); a second writer at merge time would bring back the conflicts D-100 removed. | Aditya Pandya, 2026-11-28 |
 
 ## Open
 
