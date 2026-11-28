@@ -25,9 +25,10 @@ Spec: `docs/spec/`. Decisions: `docs/decisions.md`. Slice files: `docs/phases/`.
 | S-67 | Scorer | D | [S-67-scorer.md](docs/phases/P9-model-benchmark/S-67-scorer.md) | Todo |
 | S-68 | Report | E | [S-68-report.md](docs/phases/P9-model-benchmark/S-68-report.md) | Todo |
 | S-69 | New-model check | F | [S-69-new-model-check.md](docs/phases/P9-model-benchmark/S-69-new-model-check.md) | Todo |
+| S-70 | Open issues | G | [S-70-open-issues.md](docs/phases/P9-model-benchmark/S-70-open-issues.md) | Todo |
 
-**Order:** A; B; C; D; E; F
+**Order:** G; A; B; C; D; E; F
 
-The six slices run one after another. Each adds or changes a command and its guide page, so each rewrites `docs/guide/slicekit-guide.html`, and S-65 to S-69 all change `src/cli/bench.js`. Each also needs the one before it: the runner runs the picker's tasks, the scorer scores the runner's trials, the report reads the scored run files, and the check runs the runner and regenerates the report. S-64 (A) comes first because it adds the config keys' validation that S-66 and S-69 extend. <!-- slicekit:pending P9/S-65 -->
+S-70 (G) runs first, alone: it fixes the issues open at the start of the phase and rewrites `docs/guide/slicekit-guide.html` through the intake, specify and branch pages. The six benchmark slices then run one after another. Each adds or changes a command and its guide page, so each rewrites `docs/guide/slicekit-guide.html`, and S-65 to S-69 all change `src/cli/bench.js`. Each also needs the one before it: the runner runs the picker's tasks, the scorer scores the runner's trials, the report reads the scored run files, and the check runs the runner and regenerates the report. S-64 (A) comes first because it adds the config keys' validation that S-66 and S-69 extend. <!-- slicekit:pending P9/S-65 -->
 
 <!-- slicekit:generated:end -->
