@@ -1,8 +1,12 @@
 {
   "slice": "P9/S-70",
-  "state": "building",
+  "state": "draft-pr",
   "branch": null,
-  "pr": null,
+  "pr": {
+    "number": 234,
+    "url": "https://github.com/adityapandya1/agentic-slicekit/pull/234",
+    "headSha": "2e6cb4bd5a3144c55db1a9489accc38506fca311"
+  },
   "redCommit": "937706bbd33960bba65e1cedc69811e900c6cff1",
   "frozenTests": [
     {
@@ -108,6 +112,22 @@
       "at": "2026-11-28T18:14:12.152Z",
       "by": "cli",
       "evidence": {}
+    },
+    {
+      "from": "building",
+      "to": "draft-pr",
+      "at": "2026-11-28T18:50:45.780Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 234,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/234",
+          "headSha": "2e6cb4bd5a3144c55db1a9489accc38506fca311",
+          "title": "[P9/S-70] Open issues"
+        }
+      }
     }
   ]
 }
