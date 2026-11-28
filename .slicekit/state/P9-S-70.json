@@ -1,6 +1,6 @@
 {
   "slice": "P9/S-70",
-  "state": "draft-pr",
+  "state": "in-review",
   "branch": null,
   "pr": {
     "number": 234,
@@ -54,6 +54,13 @@
       "blockers": 1,
       "independent": false,
       "headSha": "2e6cb4bd5a3144c55db1a9489accc38506fca311"
+    },
+    {
+      "round": 2,
+      "path": ".slicekit/reviews/P9-S-70-r2.md",
+      "blockers": 0,
+      "independent": false,
+      "headSha": "3284c4ffed367288f90e17f489d808c7aaa54360"
     }
   ],
   "ci": null,
@@ -164,6 +171,20 @@
           "url": "https://github.com/adityapandya1/agentic-slicekit/pull/234",
           "headSha": "3284c4ffed367288f90e17f489d808c7aaa54360",
           "title": "[P9/S-70] Open issues"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-11-28T19:29:24.745Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 2,
+          "path": ".slicekit/reviews/P9-S-70-r2.md",
+          "blockers": 0,
+          "independent": false
         }
       }
     }
