@@ -1,11 +1,11 @@
 {
   "slice": "P9/S-70",
-  "state": "in-review",
+  "state": "draft-pr",
   "branch": null,
   "pr": {
     "number": 234,
     "url": "https://github.com/adityapandya1/agentic-slicekit/pull/234",
-    "headSha": "2e6cb4bd5a3144c55db1a9489accc38506fca311"
+    "headSha": "3284c4ffed367288f90e17f489d808c7aaa54360"
   },
   "redCommit": "937706bbd33960bba65e1cedc69811e900c6cff1",
   "frozenTests": [
@@ -148,6 +148,22 @@
           "path": ".slicekit/reviews/P9-S-70-r1.md",
           "blockers": 1,
           "independent": false
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "draft-pr",
+      "at": "2026-11-28T19:20:36.007Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 234,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/234",
+          "headSha": "3284c4ffed367288f90e17f489d808c7aaa54360",
+          "title": "[P9/S-70] Open issues"
         }
       }
     }
