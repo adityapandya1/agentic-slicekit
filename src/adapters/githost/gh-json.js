@@ -108,21 +108,31 @@ const hasId = (r) => r.workflowDatabaseId !== undefined && r.workflowDatabaseId 
 // re-run after a newer one is the newer answer (issue #42). createdAt for a run with no startedAt.
 const startOf = (r) => String(r.startedAt || r.createdAt || '');
 
-function newestPerWorkflow(runs) {
-  const byId = runs.every(hasId);
-  if (!byId && !runs.every((r) => r.workflowName && r.event)) return runs;
+// With `skipCancelled` (issue #225), a cancelled run is no result while its group holds a run that
+// was not cancelled: the workflow's concurrency cancelled it beside a live run on the same head.
+function dropCancelled(runs, keyOf) {
+  const live = new Set(runs.filter((r) => r.conclusion !== 'cancelled').map(keyOf));
+  return runs.filter((r) => r.conclusion !== 'cancelled' || !live.has(keyOf(r)));
+}
+
+function newestPerWorkflow(all, { skipCancelled = false } = {}) {
+  const byId = all.every(hasId);
+  const grouped = byId || all.every((r) => r.workflowName && r.event);
+  const keyOf = (r) => (!grouped ? 'all' : JSON.stringify(byId ? ['id', r.workflowDatabaseId, r.event ?? null] : ['name', r.workflowName, r.event]));
+  const runs = skipCancelled ? dropCancelled(all, keyOf) : all;
+  if (!grouped) return runs;
   const newest = new Map();
   for (const r of runs) {
-    const key = JSON.stringify(byId ? ['id', r.workflowDatabaseId, r.event ?? null] : ['name', r.workflowName, r.event]);
+    const key = keyOf(r);
     const held = newest.get(key);
     if (!held || startOf(r) > startOf(held)) newest.set(key, r);
   }
   return [...newest.values()];
 }
 
-export function reduceRuns(all) {
+export function reduceRuns(all, { skipCancelled = false } = {}) {
   if (!Array.isArray(all) || all.length === 0) return { status: 'unknown', url: null };
-  const runs = newestPerWorkflow(all);
+  const runs = newestPerWorkflow(all, { skipCancelled });
   const going = runs.find((r) => r.status !== 'completed');
   if (going) return { status: 'pending', url: going.url ?? null };
   const failed = runs.find((r) => !OK_CONCLUSIONS.has(r.conclusion));

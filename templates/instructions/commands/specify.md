@@ -9,10 +9,10 @@ repository's history goes through `{{cli}}`; run no git or gh command yourself.
 
 ## Steps
 
-1. Run `{{cli}} branch spec <slug>`. The slug is the program name (`name` in
-   `.slicekit/config.json`) lower-cased, with each run of characters other than `a-z0-9` turned
-   into one `-`, dashes trimmed from both ends, cut to 60 characters. That is the slug intake used,
-   so the spec lands on the branch that holds the intake snapshot.
+1. Run `{{cli}} branch spec <slug>`. Take the slug of the `spec/<slug>` branch that holds the
+   newest snapshot under `<docsRoot>/intake/`: intake named it after the brief's slug when its
+   source was a brief at `<docsRoot>/brief/<slug>.md`, and after the program name otherwise. The
+   spec then lands on the branch that holds the brief, the intake snapshot and the answers.
 2. Run `{{cli}} stage require clarify`. On exit 1, print what it says and stop: the spec waits for
    intake and clarify.
 3. Read every snapshot under `<docsRoot>/intake/` and every row of `<docsRoot>/decisions.md`. These

@@ -54,11 +54,12 @@ function setProof(cfg, host, number, ci) {
 }
 
 // ciStatus(sha) until it is success or failure, or `wait` seconds are spent, sleeping `interval`
-// seconds (the last nap cut to what is left) between asks.
+// seconds (the last nap cut to what is left) between asks. A cancelled run beside another run of the
+// same workflow on the head is skipped, so the live one is waited on (issue #225).
 function pollCi(host, sha, { wait, interval, sleep }) {
   let waited = 0;
   for (;;) {
-    const status = host.ciStatus(sha);
+    const status = host.ciStatus(sha, { skipCancelled: true });
     if (status.status === 'success' || status.status === 'failure' || waited >= wait) return status;
     const nap = Math.min(interval, wait - waited);
     sleep(nap);

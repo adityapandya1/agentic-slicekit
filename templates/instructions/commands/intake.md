@@ -12,7 +12,7 @@ When a `{{cli}}` step exits with a code other than 0, stop and show the human it
 
 ## 1. The work branch
 
-The slug is the program name (`name` in `.slicekit/config.json`) lower-cased, with each run of characters other than `a-z0-9` turned into one `-`, dashes trimmed from both ends, cut to 60 characters, then dashes trimmed again; it is `source` if nothing is left. The snapshot in step 2 names its file by the same rule, applied to the source's base name without its extension. Then run:
+When the source is a brief at `<docsRoot>/brief/<slug>.md`, the branch takes the brief's slug, the `<slug>` of that path, because `/slicekit brief` committed the brief on `spec/<slug>` and the snapshot, the answers and the spec land on that one branch. Otherwise, for any other source, the slug is the program name (`name` in `.slicekit/config.json`) lower-cased, with each run of characters other than `a-z0-9` turned into one `-`, dashes trimmed from both ends, cut to 60 characters, then dashes trimmed again; it is `source` if nothing is left. The snapshot in step 2 names its file by the same rule, applied to the source's base name without its extension. Then run:
 
 `{{cli}} branch spec <slug>`
 
