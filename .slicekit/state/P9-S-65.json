@@ -98,6 +98,16 @@
       "at": "2026-11-29T18:12:23.862Z",
       "by": "cli",
       "evidence": {}
+    },
+    {
+      "from": "building",
+      "to": "building",
+      "at": "2026-11-29T18:29:38.463Z",
+      "by": "cli",
+      "evidence": {
+        "amendCommit": "8cba3811080fb2f87bf3b63f61900efcba30d28b",
+        "reason": "remove the pending markers: templates/bench/pack/ and docs/guide/commands/bench.md now exist"
+      }
     }
   ]
 }
