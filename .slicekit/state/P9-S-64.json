@@ -1,0 +1,80 @@
+{
+  "slice": "P9/S-64",
+  "state": "tests-red",
+  "branch": null,
+  "pr": null,
+  "redCommit": "fab4f37669046314fc251a91ad33bb9dcf40fc44",
+  "frozenTests": [
+    {
+      "file": "test/models-apply.test.js",
+      "name": "apply writes each mapped agent's model and leaves the rest inherit"
+    },
+    {
+      "file": "test/models-apply.test.js",
+      "name": "update keeps the model the map names"
+    },
+    {
+      "file": "test/models-apply.test.js",
+      "name": "a main-session role's model lands in its command file"
+    },
+    {
+      "file": "test/models-apply.test.js",
+      "name": "a model for an unknown role is refused naming the role"
+    },
+    {
+      "file": "test/models-apply.test.js",
+      "name": "apply with an unchanged map prints no change and changes no file"
+    },
+    {
+      "file": "test/user-guide.test.js",
+      "name": "the models command has a page"
+    }
+  ],
+  "unfrozen": [],
+  "verdicts": [],
+  "ci": null,
+  "mergedAt": null,
+  "handoff": null,
+  "history": [
+    {
+      "from": "todo",
+      "to": "tests-red",
+      "at": "2026-11-29T11:35:43.933Z",
+      "by": "cli",
+      "evidence": {
+        "commit": "fab4f37669046314fc251a91ad33bb9dcf40fc44",
+        "testExit": 1,
+        "tests": [
+          "test/models-apply.test.js",
+          "test/user-guide.test.js"
+        ],
+        "frozen": [
+          {
+            "file": "test/models-apply.test.js",
+            "name": "apply writes each mapped agent's model and leaves the rest inherit"
+          },
+          {
+            "file": "test/models-apply.test.js",
+            "name": "update keeps the model the map names"
+          },
+          {
+            "file": "test/models-apply.test.js",
+            "name": "a main-session role's model lands in its command file"
+          },
+          {
+            "file": "test/models-apply.test.js",
+            "name": "a model for an unknown role is refused naming the role"
+          },
+          {
+            "file": "test/models-apply.test.js",
+            "name": "apply with an unchanged map prints no change and changes no file"
+          },
+          {
+            "file": "test/user-guide.test.js",
+            "name": "the models command has a page"
+          }
+        ]
+      }
+    }
+  ]
+}
