@@ -1,6 +1,6 @@
 {
   "slice": "P9/S-64",
-  "state": "ci-green",
+  "state": "in-review",
   "branch": null,
   "pr": {
     "number": 237,
@@ -41,6 +41,13 @@
       "path": ".slicekit/reviews/P9-S-64-r1.md",
       "blockers": 0,
       "independent": false,
+      "headSha": "82853fda8702b93a07bbc37a90f4df04451e09e2"
+    },
+    {
+      "round": 2,
+      "path": ".slicekit/reviews/P9-S-64i-r2.md",
+      "blockers": 0,
+      "independent": true,
       "headSha": "82853fda8702b93a07bbc37a90f4df04451e09e2"
     }
   ],
@@ -149,6 +156,20 @@
           "status": "success",
           "sha": "e371a6192fff8c46d50737de149e84973d705b43",
           "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/46260466096"
+        }
+      }
+    },
+    {
+      "from": "ci-green",
+      "to": "in-review",
+      "at": "2026-11-29T16:09:56.023Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 2,
+          "path": ".slicekit/reviews/P9-S-64i-r2.md",
+          "blockers": 0,
+          "independent": true
         }
       }
     }
