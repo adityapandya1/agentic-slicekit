@@ -442,3 +442,78 @@ test('an off-by-one is never planted in a string literal', async () => {
   const planted = plantDefect({ 'src/m.js': mixed }, 0, { kinds: ['off-by-one'] });
   assert.equal(planted.change['src/m.js'], 'export const ok = (a, b) => ["a < b", a <= b];\n');
 });
+
+// A planted file as node --check reads it: true when it parses as a module.
+function parsesAsModule(text) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-pick-parse-'));
+  try {
+    const file = path.join(dir, 'planted.mjs');
+    fs.writeFileSync(file, text);
+    execFileSync(process.execPath, ['--check', file], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('a swallowed error is planted past a brace in a comment inside the catch body', async () => {
+  const { plantDefect } = await bench();
+  const src = [
+    'export function f(x) {',
+    '  try {',
+    '    return g(x);',
+    '  } catch (err) {',
+    '    // a retry would go here { later',
+    '    log(err);',
+    '    throw err;',
+    '  }',
+    '  return 0;',
+    '}',
+    '',
+  ].join('\n');
+  const planted = plantDefect({ 'src/f.js': src }, 0, { kinds: ['swallowed-error'] });
+  assert.ok(planted, 'no swallowed error planted');
+  const out = planted.change['src/f.js'];
+  assert.ok(parsesAsModule(out), `the planted file does not parse:\n${out}`);
+  assert.equal(out, ['export function f(x) {', '  try {', '    return g(x);', '  } catch (err) {', '  }', '  return 0;', '}', ''].join('\n'));
+});
+
+test('an off-by-one is never planted in a trailing line comment', async () => {
+  const { plantDefect } = await bench();
+  const src = 'export const add = (a, b) => a + b; // a < b holds here\nexport const lt = (a, b) => a < b;\n';
+  const planted = plantDefect({ 'src/m.js': src }, 0, { kinds: ['off-by-one'] });
+  assert.ok(planted, 'no off-by-one planted');
+  const out = planted.change['src/m.js'];
+  assert.ok(parsesAsModule(out), `the planted file does not parse:\n${out}`);
+  assert.equal(planted.defect.line, 2);
+  assert.equal(out, 'export const add = (a, b) => a + b; // a < b holds here\nexport const lt = (a, b) => a <= b;\n');
+});
+
+test('a negated condition on a one-line if block with an else if negates only the first condition', async () => {
+  const { plantDefect } = await bench();
+  const src = 'export function sign(x) {\n  if (x > 0) { return 1; } else if (x < 0) { return -1; }\n  return 0;\n}\n';
+  const planted = plantDefect({ 'src/s.js': src }, 0, { kinds: ['negated-condition'] });
+  assert.ok(planted, 'no negated condition planted');
+  const out = planted.change['src/s.js'];
+  assert.ok(parsesAsModule(out), `the planted file does not parse:\n${out}`);
+  assert.equal(out, 'export function sign(x) {\n  if (!(x > 0)) { return 1; } else if (x < 0) { return -1; }\n  return 0;\n}\n');
+});
+
+test('an off-by-one is never planted in a block comment line or a template literal spanning lines', async () => {
+  const { plantDefect } = await bench();
+  const comment = '/*\n the range a < b is open\n */\nexport const lt = (a, b) => a < b;\n';
+  const inComment = plantDefect({ 'src/c.js': comment }, 0, { kinds: ['off-by-one'] });
+  assert.ok(inComment, 'no off-by-one planted');
+  assert.ok(parsesAsModule(inComment.change['src/c.js']), `the planted file does not parse:\n${inComment.change['src/c.js']}`);
+  assert.equal(inComment.defect.line, 4);
+  assert.equal(inComment.change['src/c.js'], '/*\n the range a < b is open\n */\nexport const lt = (a, b) => a <= b;\n');
+
+  const template = 'export const msg = `first\nx < y\nlast`;\nexport const lt = (a, b) => a < b;\n';
+  const inTemplate = plantDefect({ 'src/t.js': template }, 0, { kinds: ['off-by-one'] });
+  assert.ok(inTemplate, 'no off-by-one planted');
+  assert.ok(parsesAsModule(inTemplate.change['src/t.js']), `the planted file does not parse:\n${inTemplate.change['src/t.js']}`);
+  assert.equal(inTemplate.defect.line, 4);
+  assert.equal(inTemplate.change['src/t.js'], 'export const msg = `first\nx < y\nlast`;\nexport const lt = (a, b) => a <= b;\n');
+});
