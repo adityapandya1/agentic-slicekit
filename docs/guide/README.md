@@ -53,6 +53,7 @@ Every `slicekit` command, every `/slicekit` slash command and every rule of `sli
 |---|---|
 | [`slicekit audit`](commands/audit.md) | The two steps of `/slicekit audit` that the CLI takes: the claims handed to the auditor, and the check of the report it writes. |
 | [`slicekit baseline`](commands/baseline.md) | Shows the ratchet baselines, or lowers them to today's counts. |
+| [`slicekit bench`](commands/bench.md) | Suggests benchmark tasks from the merged slices with frozen tests, or the built-in pack; `--confirm` writes the list. |
 | [`slicekit branch`](commands/branch.md) | Puts the session on the work branch of a document pull request. |
 | [`slicekit brief`](commands/brief.md) | The steps of `/slicekit brief` that the CLI takes: open the brief, record each question and answer in the order of the topics, and commit the brief. |
 | [`slicekit build`](commands/build.md) | The steps of `/slicekit build` and `/slicekit review` that the CLI takes for one slice. The agent runs each; a person types one only to resume or inspect. |
@@ -178,6 +179,10 @@ The gate, and the commands the generated workflow and Claude Code's hooks call: 
 ### Maintenance
 
 The slices' state, the ratchet baselines and the session journal: [`status`](commands/status.md), [`state`](commands/state.md), [`baseline`](commands/baseline.md) and [`journal`](commands/journal.md).
+
+### Model benchmark
+
+[`bench pick`](commands/bench.md) suggests the tasks a model benchmark runs; a person confirms the list with `--confirm`.
 
 ### Ops and audit
 
