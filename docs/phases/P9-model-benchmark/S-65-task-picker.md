@@ -13,8 +13,8 @@ decisions: [D-110, D-116, D-123, D-127, D-129, D-97]
 1. `slicekit bench pick` lists suggested tasks from the merged slices that have frozen tests, one per line as `<task id> <agent> <slice> <lane>`, covering each agent the project has and both lanes when both have merged slices; a slice with no frozen tests is never suggested (REQ-6.2, D-116).
 2. A task holds the slice file, the files at its red commit and its frozen tests, read with git into the task, and the merged change kept apart as the hidden reference answer; a reviewer, auditor or ops task plants one defect from the list of D-123, or none, and records which; a fixer task is a past verdict with a blocker and the files at that point; a designer task exists only in a fullstack project (REQ-6.2, D-123, D-127, D-129).
 3. `slicekit bench pick` writes nothing; `slicekit bench pick --confirm` writes the listed tasks to `<docsRoot>/benchmark/tasks.json`, which the runner reads (REQ-6.2, D-116).
-4. In a project with no merged slice, `slicekit bench pick` suggests the built-in pack under `templates/bench/pack/`, made from `examples/backend` (REQ-6.2, D-116). <!-- slicekit:pending P9/S-65 -->
-5. `docs/guide/commands/bench.md` exists with a `pick` section, the guide index names it, and `node scripts/guide-html.js --check` exits 0 (REQ-5.8, D-97). <!-- slicekit:pending P9/S-65 -->
+4. In a project with no merged slice, `slicekit bench pick` suggests the built-in pack under `templates/bench/pack/`, made from `examples/backend` (REQ-6.2, D-116).
+5. `docs/guide/commands/bench.md` exists with a `pick` section, the guide index names it, and `node scripts/guide-html.js --check` exits 0 (REQ-5.8, D-97).
 
 ## Evaluation set
 
