@@ -21,6 +21,7 @@ import { intakeCommand } from './intake.js';
 import { prCommand } from './pr.js';
 import { instructionsCommand } from './instructions.js';
 import { journalCommand } from './journal.js';
+import { modelsCommand } from './models.js';
 import { nextCommand } from './next.js';
 import { opsCommand } from './ops.js';
 import { planCommand } from './plan.js';
@@ -59,6 +60,7 @@ export const COMMANDS = {
   instructions: instructionsCommand,
   hook: hookCommand,
   journal: journalCommand,
+  models: modelsCommand,
   next: nextCommand,
   ops: opsCommand,
   plan: planCommand,

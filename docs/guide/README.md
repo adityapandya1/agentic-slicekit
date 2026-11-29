@@ -68,6 +68,7 @@ Every `slicekit` command, every `/slicekit` slash command and every rule of `sli
 | [`slicekit instructions`](commands/instructions.md) | Prints an agent's brief or a slash command's procedure. The rules of every agent and command live here, not in a prompt. |
 | [`slicekit intake`](commands/intake.md) | The steps of `/slicekit intake` that the CLI takes: freeze the source document, then record each interview question and its answer. |
 | [`slicekit journal`](commands/journal.md) | Verifies or prints the session journal, and records the journal heads after a merge. |
+| [`slicekit models`](commands/models.md) | Writes the model of each role from the `models` map in `.slicekit/config.json` into the agent and command files. |
 | [`slicekit next`](commands/next.md) | Prints the one next step of the program and the command that runs it. It reads files only and writes none. |
 | [`slicekit ops`](commands/ops.md) | The two steps of `/slicekit ops` that the CLI takes: what the ops agent is handed for a symptom, and the check of the report it replies with. |
 | [`slicekit plan`](commands/plan.md) | Says whether planning may start. |
@@ -144,7 +145,7 @@ The table under [Commands](#commands) lists the pages by name. This section list
 
 ### Setup
 
-Adding the kit to a repository and keeping its own files current: [`init`](commands/init.md), [`update`](commands/update.md) and [`workflow`](commands/workflow.md).
+Adding the kit to a repository and keeping its own files current: [`init`](commands/init.md), [`update`](commands/update.md), [`models`](commands/models.md) and [`workflow`](commands/workflow.md).
 
 ### Intake and spec
 

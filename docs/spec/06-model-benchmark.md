@@ -148,7 +148,7 @@ Scenario: GIVEN `models` maps `reviewer` to a model ID and names no `fixer` WHEN
 
 Cites: D-109, D-113, D-115, D-130.
 
-Enforced by: `test/models-apply.test.js`. <!-- slicekit:pending P9/S-64 -->
+Enforced by: `test/models-apply.test.js`.
 
 ## REQ-6.8 Checking a new model
 

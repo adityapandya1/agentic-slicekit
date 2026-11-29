@@ -5,13 +5,14 @@ import { exists, readText } from '../fs.js';
 import { compareManaged } from './compare.js';
 import { markerStyle, replaceManaged, wrapManaged } from './managed.js';
 import { readSettings } from './settings.js';
+import { AGENT_ROLES, COMMAND_ROLES } from '../config.js';
 
 export const TEMPLATES = fileURLToPath(new URL('../../templates/claude-code/', import.meta.url));
 export const SETTINGS = '.claude/settings.json';
 export const RENDERED = '.slicekit/rendered';
 const VERSION_RE = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 
-const TEMPLATE_KEYS = ['version', 'name', 'docsRoot', 'cli'];
+const TEMPLATE_KEYS = ['version', 'name', 'docsRoot', 'cli', 'model'];
 
 // {{key}} for each key in keys; any other {{…}} (and GitHub's ${{ … }}) is left as written.
 export function substitute(text, vars, keys = TEMPLATE_KEYS) {
@@ -19,6 +20,23 @@ export function substitute(text, vars, keys = TEMPLATE_KEYS) {
 }
 
 export const varsFor = (cfg, version) => ({ version, name: cfg.name, docsRoot: cfg.docsRoot, cli: cfg.cli });
+
+// REQ-6.7, D-115, D-130: the model a rendered file names in its front matter, from the models map.
+// An agent file (.claude/agents/<role>.md) gets inherit when the map names none; a main-session
+// command file (.claude/commands/slicekit-<role>.md) gets '' and so no model: line; any other file null.
+export function modelFor(cfg, dest) {
+  const agent = /^\.claude\/agents\/([a-z]+)\.md$/.exec(dest);
+  if (agent && AGENT_ROLES.includes(agent[1])) return cfg.models?.[agent[1]] ?? 'inherit';
+  const command = /^\.claude\/commands\/slicekit-([a-z]+)\.md$/.exec(dest);
+  if (command && COMMAND_ROLES.includes(command[1])) return cfg.models?.[command[1]] ?? '';
+  return null;
+}
+
+// The file's text with {{model}} filled; a `model: {{model}}` line with no model is dropped.
+function fillModel(text, model) {
+  if (model === null) return text;
+  return model === '' ? text.replace(/^model: \{\{model\}\}\n/m, '') : text;
+}
 
 // hooks.json parsed first, then {{…}} filled inside each string, so a quote or backslash in a value
 // (a Windows path in cli) stays a string and never breaks the JSON.
@@ -85,7 +103,8 @@ export function loadReference(root, dest) {
 // The one place a manifest entry is rendered and judged; planUpdate and renderAll both come through here.
 // next: the whole file as it would be written (null for an unmanaged file, which is never written).
 export function renderEntry(root, cfg, { src, dest }, { version, templates = TEMPLATES }) {
-  const rendered = substitute(readText(path.join(templates, src)), varsFor(cfg, version));
+  const model = modelFor(cfg, dest);
+  const rendered = substitute(fillModel(readText(path.join(templates, src)), model), { ...varsFor(cfg, version), model: model ?? '' });
   const style = markerStyle(dest, rendered);
   const fresh = wrapManaged(rendered, { version, style });
   const file = path.join(root, dest);

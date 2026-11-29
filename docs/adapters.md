@@ -142,6 +142,25 @@ under C-3. This section lists what that renderer must produce and what it can re
 it. Each rendered file sits inside managed-block markers (03 REQ-3.12). A second renderer gets its
 own template directory and manifest beside `templates/claude-code/`.
 
+### The model of each role
+
+The `models` map in `.slicekit/config.json` names a model per role (REQ-6.7, D-115, D-130). The
+renderer writes it into the front matter of two kinds of file:
+
+| Roles | File | With no entry |
+|---|---|---|
+| auditor, designer, developer, fixer, ops, reviewer | `model:` of `.claude/agents/<role>.md` | `model: inherit`, the session's model |
+| brief, intake, specify, plan, next | `model:` of `.claude/commands/slicekit-<command>.md` | no `model:` line |
+
+`/slicekit-<command>` runs on the model the map names for that command, since Claude Code reads
+`model` from a command's front matter as the model for the turn in which a person runs it
+(https://code.claude.com/docs/en/slash-commands.md). `/slicekit <command>` runs on the session's
+model, because the bare `/slicekit` file names no model and the procedure it runs is the same
+text. An agent file's `model:` takes `sonnet`, `opus`, `haiku`, `fable`, a full model ID or `inherit`
+(https://code.claude.com/docs/en/sub-agents.md). `slicekit models apply` writes the fields, and
+`slicekit update` keeps them, because both render from the map. A second renderer writes the
+same map into the field its tool reads, or leaves the role on the tool's default model.
+
 ### Hook subcommands
 
 Each hook is `slicekit hook <name>`. It reads one JSON object on stdin and writes one JSON object on
