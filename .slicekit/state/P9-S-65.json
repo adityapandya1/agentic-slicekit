@@ -1,6 +1,6 @@
 {
   "slice": "P9/S-65",
-  "state": "draft-pr",
+  "state": "in-review",
   "branch": null,
   "pr": {
     "number": 240,
@@ -43,7 +43,15 @@
     }
   ],
   "unfrozen": [],
-  "verdicts": [],
+  "verdicts": [
+    {
+      "round": 1,
+      "path": ".slicekit/reviews/P9-S-65-r1.md",
+      "blockers": 0,
+      "independent": false,
+      "headSha": "9b9a3e43186613d9a4f7c18853b3a7eeb7886890"
+    }
+  ],
   "ci": null,
   "mergedAt": null,
   "handoff": null,
@@ -126,6 +134,20 @@
           "url": "https://github.com/adityapandya1/agentic-slicekit/pull/240",
           "headSha": "9b9a3e43186613d9a4f7c18853b3a7eeb7886890",
           "title": "[P9/S-65] Task picker"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-11-29T18:46:43.739Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 1,
+          "path": ".slicekit/reviews/P9-S-65-r1.md",
+          "blockers": 0,
+          "independent": false
         }
       }
     }
