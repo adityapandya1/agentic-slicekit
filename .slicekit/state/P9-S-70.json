@@ -1,6 +1,6 @@
 {
   "slice": "P9/S-70",
-  "state": "ci-green",
+  "state": "ready",
   "branch": null,
   "pr": {
     "number": 234,
@@ -275,6 +275,13 @@
           "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/46253818943"
         }
       }
+    },
+    {
+      "from": "ci-green",
+      "to": "ready",
+      "at": "2026-11-29T11:00:00.378Z",
+      "by": "cli",
+      "evidence": {}
     }
   ]
 }
