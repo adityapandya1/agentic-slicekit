@@ -1,6 +1,6 @@
 {
   "slice": "P9/S-64",
-  "state": "draft-pr",
+  "state": "in-review",
   "branch": null,
   "pr": {
     "number": 237,
@@ -35,7 +35,15 @@
     }
   ],
   "unfrozen": [],
-  "verdicts": [],
+  "verdicts": [
+    {
+      "round": 1,
+      "path": ".slicekit/reviews/P9-S-64-r1.md",
+      "blockers": 0,
+      "independent": false,
+      "headSha": "82853fda8702b93a07bbc37a90f4df04451e09e2"
+    }
+  ],
   "ci": null,
   "mergedAt": null,
   "handoff": null,
@@ -110,6 +118,20 @@
           "url": "https://github.com/adityapandya1/agentic-slicekit/pull/237",
           "headSha": "82853fda8702b93a07bbc37a90f4df04451e09e2",
           "title": "[P9/S-64] Models per role"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-11-29T12:05:28.639Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 1,
+          "path": ".slicekit/reviews/P9-S-64-r1.md",
+          "blockers": 0,
+          "independent": false
         }
       }
     }
