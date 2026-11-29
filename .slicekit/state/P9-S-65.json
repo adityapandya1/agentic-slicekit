@@ -1,0 +1,96 @@
+{
+  "slice": "P9/S-65",
+  "state": "tests-red",
+  "branch": null,
+  "pr": null,
+  "redCommit": "f313ed797dfb5559fae44335c8cedb0f4578758c",
+  "frozenTests": [
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "pick lists merged slices with frozen tests and a quick one among them"
+    },
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "a task holds no file of the merged change"
+    },
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "a slice with no frozen tests is never suggested"
+    },
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "pick writes no task list until a person confirms it"
+    },
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "a reviewer task plants one defect from the fixed list and records it"
+    },
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "a fixer task replays a past verdict with a blocker"
+    },
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "a new project with no merged slice gets the built-in pack"
+    },
+    {
+      "file": "test/user-guide.test.js",
+      "name": "the bench command has a page"
+    }
+  ],
+  "unfrozen": [],
+  "verdicts": [],
+  "ci": null,
+  "mergedAt": null,
+  "handoff": null,
+  "history": [
+    {
+      "from": "todo",
+      "to": "tests-red",
+      "at": "2026-11-29T18:12:22.737Z",
+      "by": "cli",
+      "evidence": {
+        "commit": "f313ed797dfb5559fae44335c8cedb0f4578758c",
+        "testExit": 1,
+        "tests": [
+          "test/bench-pick.test.js",
+          "test/user-guide.test.js"
+        ],
+        "frozen": [
+          {
+            "file": "test/bench-pick.test.js",
+            "name": "pick lists merged slices with frozen tests and a quick one among them"
+          },
+          {
+            "file": "test/bench-pick.test.js",
+            "name": "a task holds no file of the merged change"
+          },
+          {
+            "file": "test/bench-pick.test.js",
+            "name": "a slice with no frozen tests is never suggested"
+          },
+          {
+            "file": "test/bench-pick.test.js",
+            "name": "pick writes no task list until a person confirms it"
+          },
+          {
+            "file": "test/bench-pick.test.js",
+            "name": "a reviewer task plants one defect from the fixed list and records it"
+          },
+          {
+            "file": "test/bench-pick.test.js",
+            "name": "a fixer task replays a past verdict with a blocker"
+          },
+          {
+            "file": "test/bench-pick.test.js",
+            "name": "a new project with no merged slice gets the built-in pack"
+          },
+          {
+            "file": "test/user-guide.test.js",
+            "name": "the bench command has a page"
+          }
+        ]
+      }
+    }
+  ]
+}
