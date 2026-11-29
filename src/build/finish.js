@@ -60,7 +60,7 @@ function pollCi(host, sha, { wait, interval, sleep }) {
   let waited = 0;
   for (;;) {
     const status = host.ciStatus(sha, { skipCancelled: true });
-    if (status.status === 'success' || status.status === 'failure' || waited >= wait) return status;
+    if (['success', 'failure', 'cancelled'].includes(status.status) || waited >= wait) return status;
     const nap = Math.min(interval, wait - waited);
     sleep(nap);
     waited += nap;
@@ -124,6 +124,9 @@ export function finish(root, cfg, host, id, { worktree, wait = FINISH_WAIT, inte
 
   const status = pollCi(host, live, { wait, interval, sleep });
   if (status.status === 'failure') throw new BuildError(`CI failed on ${short(live)}${status.url ? `: ${status.url}` : ''}`);
+  if (status.status === 'cancelled') {
+    throw new BuildError(`CI run cancelled on ${short(live)}${status.url ? `: ${status.url}` : ''}; re-run it, then run slicekit build finish ${id} again`);
+  }
   if (status.status === 'unknown') throw new BuildError(`no CI run found for ${short(live)}; check that the workflow ran`);
   if (status.status !== 'success') throw new BuildError(`CI still running on ${short(live)}; run slicekit build finish ${id} again`);
 

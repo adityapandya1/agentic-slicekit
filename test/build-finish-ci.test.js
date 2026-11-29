@@ -90,6 +90,29 @@ test('a cancelled run beside a live run on the same head is skipped and the live
   }
 });
 
+// D-132 (H-1 of P9-S-70i-r3): a lone cancelled run, with no other run of its workflow on the head.
+test('a lone cancelled run is reported as cancelled, not failed, and names re-running it', async () => {
+  const { p, head } = await inReviewClean();
+  try {
+    write(
+      p.host,
+      `ci-${head}.json`,
+      JSON.stringify([
+        { workflowName: 'slicekit', event: 'pull_request', workflowDatabaseId: 77, databaseId: 31, status: 'completed', conclusion: 'cancelled', url: CANCELLED_URL, createdAt: '2026-11-20T10:00:01Z', startedAt: '2026-11-20T10:00:05Z' },
+      ]),
+    );
+    const r = await cli(p.root, ['build', 'finish', 'P1/S-01', '--wait', '0'], p.env);
+    const said = `${r.stdout}${r.stderr}`;
+    assert.equal(r.code, 1, said);
+    assert.doesNotMatch(said, /CI failed/, `build finish read the lone cancelled run as a failure: ${said}`);
+    assert.ok(said.includes(`CI run cancelled on ${head.slice(0, 7)}: ${CANCELLED_URL}`), said);
+    assert.match(said, /re-run it/, said);
+    assert.equal(stateIn(p.wt).state, 'in-review');
+  } finally {
+    p.cleanup();
+  }
+});
+
 test('a completed run that failed is reported as a failure', async () => {
   const { p, head } = await inReviewClean();
   try {

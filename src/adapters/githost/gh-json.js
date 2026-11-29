@@ -135,8 +135,12 @@ export function reduceRuns(all, { skipCancelled = false } = {}) {
   const runs = newestPerWorkflow(all, { skipCancelled });
   const going = runs.find((r) => r.status !== 'completed');
   if (going) return { status: 'pending', url: going.url ?? null };
-  const failed = runs.find((r) => !OK_CONCLUSIONS.has(r.conclusion));
+  // With `skipCancelled`, a cancelled run left standing (no other run of its workflow on the head,
+  // as when it was cancelled by hand) is `cancelled`, not a failure, unless another run failed (D-132).
+  const failed = runs.find((r) => !OK_CONCLUSIONS.has(r.conclusion) && !(skipCancelled && r.conclusion === 'cancelled'));
   if (failed) return { status: 'failure', url: failed.url ?? null };
+  const cancelled = skipCancelled ? runs.find((r) => r.conclusion === 'cancelled') : undefined;
+  if (cancelled) return { status: 'cancelled', url: cancelled.url ?? null };
   return { status: 'success', url: runs[0].url ?? null };
 }
 
