@@ -1,11 +1,11 @@
 {
   "slice": "P9/S-65",
-  "state": "in-review",
+  "state": "draft-pr",
   "branch": null,
   "pr": {
     "number": 240,
     "url": "https://github.com/adityapandya1/agentic-slicekit/pull/240",
-    "headSha": "6623e4ff53b34fdd07590bc127a85e52e80c68cc"
+    "headSha": "62d5f2044ca5ab346e0de8083ead1074dacf948e"
   },
   "redCommit": "f313ed797dfb5559fae44335c8cedb0f4578758c",
   "frozenTests": [
@@ -66,11 +66,7 @@
       "headSha": "6623e4ff53b34fdd07590bc127a85e52e80c68cc"
     }
   ],
-  "ci": {
-    "sha": "4b50a069e6bfd4c166aa2805e4d2fe26a9ba23ba",
-    "status": "success",
-    "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/46298924332"
-  },
+  "ci": null,
   "mergedAt": null,
   "handoff": null,
   "history": [
@@ -223,6 +219,22 @@
           "path": ".slicekit/reviews/P9-S-65i-r3.md",
           "blockers": 0,
           "independent": true
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "draft-pr",
+      "at": "2026-11-29T23:11:43.787Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 240,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/240",
+          "headSha": "62d5f2044ca5ab346e0de8083ead1074dacf948e",
+          "title": "[P9/S-65] Task picker"
         }
       }
     }
