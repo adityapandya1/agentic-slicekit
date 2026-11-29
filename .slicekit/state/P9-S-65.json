@@ -1,6 +1,6 @@
 {
   "slice": "P9/S-65",
-  "state": "in-review",
+  "state": "ci-green",
   "branch": null,
   "pr": {
     "number": 240,
@@ -59,7 +59,11 @@
       "headSha": "6623e4ff53b34fdd07590bc127a85e52e80c68cc"
     }
   ],
-  "ci": null,
+  "ci": {
+    "sha": "4b50a069e6bfd4c166aa2805e4d2fe26a9ba23ba",
+    "status": "success",
+    "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/46298924332"
+  },
   "mergedAt": null,
   "handoff": null,
   "history": [
@@ -185,6 +189,19 @@
           "path": ".slicekit/reviews/P9-S-65-r2.md",
           "blockers": 0,
           "independent": false
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "ci-green",
+      "at": "2026-11-29T22:50:38.462Z",
+      "by": "cli",
+      "evidence": {
+        "ci": {
+          "status": "success",
+          "sha": "4b50a069e6bfd4c166aa2805e4d2fe26a9ba23ba",
+          "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/46298924332"
         }
       }
     }
