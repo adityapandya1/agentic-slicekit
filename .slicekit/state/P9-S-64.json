@@ -1,8 +1,12 @@
 {
   "slice": "P9/S-64",
-  "state": "building",
+  "state": "draft-pr",
   "branch": null,
-  "pr": null,
+  "pr": {
+    "number": 237,
+    "url": "https://github.com/adityapandya1/agentic-slicekit/pull/237",
+    "headSha": "82853fda8702b93a07bbc37a90f4df04451e09e2"
+  },
   "redCommit": "fab4f37669046314fc251a91ad33bb9dcf40fc44",
   "frozenTests": [
     {
@@ -91,6 +95,22 @@
       "evidence": {
         "amendCommit": "734d1b0f2b5d8732a1c86de963a8904f8fd96b17",
         "reason": "remove the pending marker: docs/guide/commands/models.md now exists"
+      }
+    },
+    {
+      "from": "building",
+      "to": "draft-pr",
+      "at": "2026-11-29T11:59:10.940Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 237,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/237",
+          "headSha": "82853fda8702b93a07bbc37a90f4df04451e09e2",
+          "title": "[P9/S-64] Models per role"
+        }
       }
     }
   ]
