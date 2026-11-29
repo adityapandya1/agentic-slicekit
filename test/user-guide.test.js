@@ -330,3 +330,30 @@ test('the next command and procedure have pages', () => {
   assert.ok(row, 'the README\'s What it covers table has no /slicekit next row');
   assert.match(row.split('|')[1].trim(), /^Next$/);
 });
+
+// P9/S-64 (REQ-5.8, REQ-6.7, D-97, D-109): `slicekit models` has its page, the guide index's Pages
+// section links it, and the runbook says where the models map lives and that a change to it reaches
+// the default branch in a pull request.
+test('the models command has a page', () => {
+  const lists = kitLists();
+  assert.ok(lists.commands.includes('models'), `COMMANDS has no models: ${lists.commands.join(' ')}`);
+  assert.ok(fs.existsSync(pagePath('commands/models')), 'docs/guide/commands/models.md is missing');
+  const page = readPage('commands/models');
+  assert.notEqual(page.trim(), '', 'docs/guide/commands/models.md is empty');
+  const prose = page.replace(/\s+/g, ' ');
+  assert.ok(prose.includes('`slicekit models apply`'), 'the page does not name `slicekit models apply`');
+  assert.ok(prose.includes('`.slicekit/config.json`'), 'the page does not say where the map lives');
+  assert.match(prose, /\binherit\b/, 'the page does not say a role with no entry keeps inherit');
+  assert.match(prose, /no change/, 'the page does not give the line printed when no model changed');
+
+  const index = fs.readFileSync(path.join(GUIDE, 'README.md'), 'utf8').replace(/\r\n/g, '\n');
+  const pages = (section(index, 'Pages') ?? []).join('\n');
+  assert.ok(pages.includes('](commands/models.md)') || pages.includes('](./commands/models.md)'), 'the Pages section does not link commands/models.md');
+
+  // The runbook: where the map lives, and that a change to it reaches the default branch in a pull request.
+  const runbook = fs.readFileSync(fileURLToPath(new URL('../docs/runbook.md', import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
+  const paragraph = runbook.split(/\n\s*\n/).map((p) => p.replace(/\s+/g, ' ')).find((p) => /`models`/.test(p) && p.includes('`.slicekit/config.json`'));
+  assert.ok(paragraph, 'docs/runbook.md has no paragraph naming the `models` map in `.slicekit/config.json`');
+  assert.match(paragraph, /pull request/, `the runbook's models paragraph does not say a change reaches the default branch in a pull request: ${paragraph}`);
+  assert.match(paragraph, /default branch/, `the runbook's models paragraph does not name the default branch: ${paragraph}`);
+});
