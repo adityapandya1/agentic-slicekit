@@ -2,6 +2,10 @@
 
 Each version of slicekit on npm, newest first. A 0.x version may change how a command works.
 
+## 0.8.1
+
+- P9/S-70 Open issues (#234)
+
 ## 0.8.0
 
 Phase 8: Lighter loop.
