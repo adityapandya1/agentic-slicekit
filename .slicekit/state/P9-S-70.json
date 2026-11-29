@@ -1,11 +1,11 @@
 {
   "slice": "P9/S-70",
-  "state": "in-review",
+  "state": "draft-pr",
   "branch": null,
   "pr": {
     "number": 234,
     "url": "https://github.com/adityapandya1/agentic-slicekit/pull/234",
-    "headSha": "3284c4ffed367288f90e17f489d808c7aaa54360"
+    "headSha": "b7250e44124cde56f7ce1e5571af335de69b3ee0"
   },
   "redCommit": "937706bbd33960bba65e1cedc69811e900c6cff1",
   "frozenTests": [
@@ -70,11 +70,7 @@
       "headSha": "3284c4ffed367288f90e17f489d808c7aaa54360"
     }
   ],
-  "ci": {
-    "sha": "b6a9500db49cb54af3baef07d5b1ee105125f534",
-    "status": "success",
-    "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/46181438665"
-  },
+  "ci": null,
   "mergedAt": null,
   "handoff": null,
   "history": [
@@ -223,6 +219,22 @@
           "path": ".slicekit/reviews/P9-S-70i-r3.md",
           "blockers": 0,
           "independent": true
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "draft-pr",
+      "at": "2026-11-29T10:36:00.171Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 234,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/234",
+          "headSha": "b7250e44124cde56f7ce1e5571af335de69b3ee0",
+          "title": "[P9/S-70] Open issues"
         }
       }
     }
