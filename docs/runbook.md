@@ -115,6 +115,16 @@ The first thing to check:
 - `frozen for <id>; amend the slice file to change the evaluation set` from the edit guard: the edit changes, removes or renames a frozen test. Another test, or another line, of the same file is allowed.
 - `frozen test changed after red: <file> » <name>` from `slicekit check --ci`: that test differs from the red commit and `build amend` did not name it. Restore the test from the red commit, or have a person agree to the change and run `build amend --test`.
 
+## The model of each role
+
+The `models` map lives in `.slicekit/config.json`, under the key `models`: a role (auditor, designer, developer, fixer, ops, reviewer, brief, intake, specify, plan, next) to the model it runs on (REQ-6.7, D-115). `slicekit models apply` writes it into `.claude/agents/<role>.md` and `.claude/commands/slicekit-<command>.md`, and prints one `<file> <old> -> <new>` line per file it changed. A change to the map, and the files `models apply` writes, reach the default branch in a pull request like any other change (D-109); no command switches a model without one.
+
+The first thing to check:
+
+- `models.<role>: unknown role` or `models.<role>: must be a non-empty string with no spaces`: the map names a role the kit has no file for, or a value that is not a model ID. Fix the key or the value in `.slicekit/config.json`.
+- `<file> differs from the kit's templates in more than its model: line`: the kit was upgraded and `slicekit update` has not written its files yet. Run `slicekit update --yes`, which renders the same map, then `slicekit models apply` again.
+- `<file> is edited since slicekit wrote it`: `models apply` leaves an edited file as it is. Move the edit out of the file, or run `slicekit update --yes --force`.
+
 ## Actions and who may take them
 
 The author merges pull requests and publishes versions. Anyone may run `slicekit check` and the read-only queries (D-82).

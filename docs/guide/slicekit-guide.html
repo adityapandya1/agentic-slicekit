@@ -201,6 +201,7 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
         <li><a href="#commands-instructions"><code>slicekit instructions</code></a></li>
         <li><a href="#commands-intake"><code>slicekit intake</code></a></li>
         <li><a href="#commands-journal"><code>slicekit journal</code></a></li>
+        <li><a href="#commands-models"><code>slicekit models</code></a></li>
         <li><a href="#commands-next"><code>slicekit next</code></a></li>
         <li><a href="#commands-ops"><code>slicekit ops</code></a></li>
         <li><a href="#commands-plan"><code>slicekit plan</code></a></li>
@@ -291,7 +292,7 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
   <p>The table under <a href="#commands">Commands</a> lists the pages by name. This section lists them by the work they belong to, with what the commands of a group share.</p>
   <div class="group" id="setup">
     <h3>Setup</h3>
-    <p>Adding the kit to a repository and keeping its own files current: <a href="#commands-init"><code>init</code></a>, <a href="#commands-update"><code>update</code></a> and <a href="#commands-workflow"><code>workflow</code></a>.</p>
+    <p>Adding the kit to a repository and keeping its own files current: <a href="#commands-init"><code>init</code></a>, <a href="#commands-update"><code>update</code></a>, <a href="#commands-models"><code>models</code></a> and <a href="#commands-workflow"><code>workflow</code></a>.</p>
   </div>
   <div class="group" id="intake-and-spec">
     <h3>Intake and spec</h3>
@@ -1234,6 +1235,40 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
     <pre class="ex"><span class="p">$ </span>slicekit journal verify
 <span class="o">journal: 42 lines in 6 files verified</span>
 <span class="p">$ </span>slicekit journal show -n 1 --branch slice/P1-S-02-place-order</pre>
+    <p class="back"><a href="#toc">Back to the guide</a></p>
+  </section>
+
+  <section id="commands-models" class="cmd" data-page="commands/models.md">
+    <header><h4><code>slicekit models</code></h4></header>
+    <p class="sum">Writes the model of each role from the <code>models</code> map into the agent and command files.</p>
+    <h5 id="commands-models--usage">Usage</h5>
+    <pre class="syn"><span class="l">slicekit models apply</span></pre>
+    <p>The map lives in <code>.slicekit/config.json</code> under the key <code>models</code>, from a role to a model ID:</p>
+    <pre class="ex">&quot;models&quot;: { &quot;reviewer&quot;: &quot;opus&quot;, &quot;developer&quot;: &quot;claude-sonnet-4-5&quot;, &quot;plan&quot;: &quot;opus&quot; }</pre>
+    <div class="tw"><table class="cols-3">
+      <thead><tr><th>Roles</th><th>File it writes</th><th>With no entry</th></tr></thead>
+      <tbody>
+        <tr><td>auditor, designer, developer, fixer, ops, reviewer</td><td><code>model:</code> of <code>.claude/agents/&lt;role&gt;.md</code></td><td><code>model: inherit</code>, the session's model</td></tr>
+        <tr><td>brief, intake, specify, plan, next</td><td><code>model:</code> of <code>.claude/commands/slicekit-&lt;command&gt;.md</code></td><td>no <code>model:</code> line</td></tr>
+      </tbody>
+    </table></div>
+    <p><code>slicekit models apply</code> prints one line per file whose model changed, as <code>&lt;file&gt; &lt;old&gt; -&gt; &lt;new&gt;</code> (<code>none</code> for a command file with no <code>model:</code> line), or <code>no change</code>. It changes no other file. <code>slicekit update</code> keeps the values, because it renders from the same map.</p>
+    <p><code>/slicekit-&lt;command&gt;</code> runs on the model the map names for it; <code>/slicekit &lt;command&gt;</code> runs on the session's model. A change to the map reaches the default branch in a pull request, like any other change.</p>
+    <p>A file it cannot write with its model line alone is left as it is and named: one that is missing, one edited since slicekit wrote it, or one whose template changed in a kit upgrade that <code>slicekit update</code> has not written yet.</p>
+    <h5 id="commands-models--what-it-reads-and-writes">What it reads and writes</h5>
+    <p>Reads the config, the kit's templates, the rendered files and their reference copies under <code>.slicekit/rendered/</code>. Writes the agent and command files whose model changed, and their reference copies. It commits nothing.</p>
+    <h5 id="commands-models--exit-codes">Exit codes</h5>
+    <ul class="exits">
+      <li><b>0</b><span>the files are written, or <code>no change</code></span></li>
+      <li><b>1</b><span>a file was left as it is; the reason is on stderr</span></li>
+      <li><b>2</b><span>bad usage, an unknown role or a value that is not a model ID</span></li>
+    </ul>
+    <h5 id="commands-models--example">Example</h5>
+    <pre class="ex"><span class="p">$ </span>npx slicekit models apply
+<span class="o">.claude/agents/reviewer.md inherit -&gt; opus</span>
+<span class="o">.claude/commands/slicekit-plan.md none -&gt; opus</span>
+<span class="p">$ </span>npx slicekit models apply
+<span class="o">no change</span></pre>
     <p class="back"><a href="#toc">Back to the guide</a></p>
   </section>
 

@@ -281,6 +281,26 @@ export function validateConfig(cfg) {
   errors.push(...testFilesErrors(cfg.testFiles));
   errors.push(...agentsErrors(cfg.agents));
   errors.push(...releaseErrors(cfg.release));
+  errors.push(...modelsErrors(cfg.models));
+  return errors;
+}
+
+// REQ-6.7, D-115, D-130: models is optional, a map from a role to the model ID it runs on. The agent
+// roles are written into the model: field of .claude/agents/<role>.md, the main-session roles into
+// the front matter of .claude/commands/slicekit-<role>.md.
+export const AGENT_ROLES = ['auditor', 'designer', 'developer', 'fixer', 'ops', 'reviewer'];
+export const COMMAND_ROLES = ['brief', 'intake', 'specify', 'plan', 'next'];
+export const MODEL_ROLES = [...AGENT_ROLES, ...COMMAND_ROLES];
+
+function modelsErrors(models) {
+  if (models === undefined) return [];
+  if (!isObject(models)) return ['models: must be an object from a role to a model ID'];
+  const errors = [];
+  for (const [role, model] of Object.entries(models)) {
+    if (!MODEL_ROLES.includes(role)) errors.push(`models.${role}: unknown role; use ${MODEL_ROLES.join(', ')}`);
+    // The value is written as is into a front matter line, so it holds no space or line break.
+    else if (typeof model !== 'string' || model === '' || /\s/.test(model)) errors.push(`models.${role}: must be a non-empty string with no spaces`);
+  }
   return errors;
 }
 

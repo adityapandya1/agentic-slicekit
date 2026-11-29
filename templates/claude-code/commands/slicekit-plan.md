@@ -1,5 +1,6 @@
 ---
 description: Write the phases, slice files and BUILD.md, then open the plan pull request.
+model: {{model}}
 ---
 Run `{{cli}} instructions --command plan $ARGUMENTS` and follow the procedure it prints. The procedure is the only source of this command's rules.
 
