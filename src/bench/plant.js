@@ -31,14 +31,19 @@ const lineOf = (lines, test) => lines.findIndex((l) => !/^\s*(\/\/|\*|\/\*)/.tes
 
 const SWAP = { '<': '<=', '<=': '<', '>': '>=', '>=': '>' };
 
+// A line with the inside of each string literal replaced by spaces, so the planters see only code;
+// the masked line keeps the length of the line, so an index into it is an index into the line.
+const maskStrings = (line) => line.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`/g, (s) => s[0] + ' '.repeat(s.length - 2) + s[0]);
+
 // Each planter returns { text, line } (line counted from 1) or null.
 const PLANTERS = {
   'off-by-one': (text) => {
     const lines = splitLines(text);
     const re = /\s(<=|>=|<|>)\s/;
-    const i = lineOf(lines, (l) => re.test(l));
+    const i = lineOf(lines, (l) => re.test(maskStrings(l)));
     if (i < 0) return null;
-    lines[i] = lines[i].replace(re, (m, op) => ` ${SWAP[op]} `);
+    const m = re.exec(maskStrings(lines[i]));
+    lines[i] = lines[i].slice(0, m.index) + ` ${SWAP[m[1]]} ` + lines[i].slice(m.index + m[0].length);
     return { text: lines.join('\n'), line: i + 1 };
   },
   'negated-condition': (text) => {
@@ -60,7 +65,19 @@ const PLANTERS = {
     const lines = splitLines(text);
     for (let i = 0; i < lines.length; i++) {
       if (!/\bcatch\s*(\([^)]*\))?\s*\{\s*$/.test(lines[i])) continue;
-      const end = lines.findIndex((l, k) => k > i && /^\s*\}/.test(l));
+      // The catch body ends at the line whose leading brace closes it, counted past nested blocks.
+      let depth = 1;
+      let end = -1;
+      for (let k = i + 1; k < lines.length && end < 0; k++) {
+        const code = maskStrings(lines[k]);
+        if (depth === 1 && /^\s*\}/.test(code)) { end = k; break; }
+        for (const ch of code) {
+          if (ch === '{') depth++;
+          else if (ch === '}') depth--;
+          if (depth === 0) break;
+        }
+        if (depth <= 0) break;
+      }
       if (end < 0 || end === i + 1) continue;
       lines.splice(i + 1, end - i - 1);
       return { text: lines.join('\n'), line: i + 1 };

@@ -410,3 +410,35 @@ test('a new project with no merged slice gets the built-in pack', () => {
   assert.ok(new Set(listed.map((t) => t.agent)).has('developer'), `the pack has no developer task:\n${r.stdout}`);
   assert.deepEqual(snapshot(root), before, 'bench pick changed a file');
 });
+
+test('a swallowed error planted in a catch body with a nested block leaves the file parsing', async () => {
+  const { plantDefect } = await bench();
+  const src = [
+    'export function f(x) {',
+    '  try {',
+    '    return g(x);',
+    '  } catch (err) {',
+    '    if (err.code === "E") {',
+    '      log(err);',
+    '    }',
+    '    throw err;',
+    '  }',
+    '}',
+    '',
+  ].join('\n');
+  const planted = plantDefect({ 'src/f.js': src }, 0, { kinds: ['swallowed-error'] });
+  assert.ok(planted, 'no swallowed error planted');
+  assert.equal(planted.defect.kind, 'swallowed-error');
+  const out = planted.change['src/f.js'];
+  assert.doesNotThrow(() => new Function(out.replace(/^export /m, '')), `the planted file does not parse:\n${out}`);
+  assert.doesNotMatch(out, /throw err|log\(err\)/, `the catch body was not emptied:\n${out}`);
+});
+
+test('an off-by-one is never planted in a string literal', async () => {
+  const { plantDefect } = await bench();
+  const only = 'export const msg = "a < b";\n';
+  assert.equal(plantDefect({ 'src/m.js': only }, 0, { kinds: ['off-by-one'] }), null, 'an off-by-one was planted in a string literal');
+  const mixed = 'export const ok = (a, b) => ["a < b", a < b];\n';
+  const planted = plantDefect({ 'src/m.js': mixed }, 0, { kinds: ['off-by-one'] });
+  assert.equal(planted.change['src/m.js'], 'export const ok = (a, b) => ["a < b", a <= b];\n');
+});
