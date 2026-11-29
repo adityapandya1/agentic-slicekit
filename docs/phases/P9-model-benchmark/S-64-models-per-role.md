@@ -14,7 +14,7 @@ decisions: [D-109, D-113, D-115, D-130, D-97]
 2. The renderer writes each agent's `model:` from the map, and `inherit` for a role with no entry; `slicekit update` keeps the value, because it renders from the map (REQ-6.7, D-115).
 3. For brief, intake, specify, plan and next, the renderer writes `model:` into the front matter of `.claude/commands/slicekit-<command>.md` when the map names one, and no `model:` line when it names none. `docs/adapters.md` says that `/slicekit-<command>` runs on that model and that `/slicekit <command>` runs on the session's model, and cites the Claude Code page that documents `model` in a command's front matter (REQ-6.7, D-130).
 4. `slicekit models apply` renders the agent and command files from the map and prints one line per file whose `model:` changed, as `<file> <old> -> <new>`, or `no change`; it changes no other file (REQ-6.7, D-109).
-5. `docs/guide/commands/models.md` exists, the guide index names it, the runbook says where the map lives and that a change to it reaches the default branch in a pull request, and `node scripts/guide-html.js --check` exits 0 (REQ-5.8, D-97). <!-- slicekit:pending P9/S-64 -->
+5. `docs/guide/commands/models.md` exists, the guide index names it, the runbook says where the map lives and that a change to it reaches the default branch in a pull request, and `node scripts/guide-html.js --check` exits 0 (REQ-5.8, D-97).
 
 ## Evaluation set
 
