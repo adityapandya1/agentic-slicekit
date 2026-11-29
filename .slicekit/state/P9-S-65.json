@@ -1,11 +1,11 @@
 {
   "slice": "P9/S-65",
-  "state": "in-review",
+  "state": "draft-pr",
   "branch": null,
   "pr": {
     "number": 240,
     "url": "https://github.com/adityapandya1/agentic-slicekit/pull/240",
-    "headSha": "9b9a3e43186613d9a4f7c18853b3a7eeb7886890"
+    "headSha": "6623e4ff53b34fdd07590bc127a85e52e80c68cc"
   },
   "redCommit": "f313ed797dfb5559fae44335c8cedb0f4578758c",
   "frozenTests": [
@@ -148,6 +148,22 @@
           "path": ".slicekit/reviews/P9-S-65-r1.md",
           "blockers": 0,
           "independent": false
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "draft-pr",
+      "at": "2026-11-29T19:01:44.221Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 240,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/240",
+          "headSha": "6623e4ff53b34fdd07590bc127a85e52e80c68cc",
+          "title": "[P9/S-65] Task picker"
         }
       }
     }
