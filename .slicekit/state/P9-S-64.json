@@ -82,6 +82,16 @@
       "at": "2026-11-29T11:35:44.869Z",
       "by": "cli",
       "evidence": {}
+    },
+    {
+      "from": "building",
+      "to": "building",
+      "at": "2026-11-29T11:51:31.292Z",
+      "by": "cli",
+      "evidence": {
+        "amendCommit": "734d1b0f2b5d8732a1c86de963a8904f8fd96b17",
+        "reason": "remove the pending marker: docs/guide/commands/models.md now exists"
+      }
     }
   ]
 }
