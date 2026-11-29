@@ -12,7 +12,7 @@ None. The session writes the spec files from the snapshots and the decision rows
 
 ## Commands its procedure runs
 
-- [`branch`](../commands/branch.md) as `branch spec <slug>`
+- [`branch`](../commands/branch.md) as `branch spec <slug>`, the slug of the branch that holds the newest intake snapshot
 - [`stage`](../commands/stage.md) as `stage require clarify`
 - [`spec`](../commands/spec.md) as `spec verify`, until it exits 0
 - [`check`](../commands/check.md)

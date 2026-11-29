@@ -12,7 +12,7 @@ None. The session itself asks the questions, one at a time: a product pass (purp
 
 ## Commands its procedure runs
 
-- [`branch`](../commands/branch.md) as `branch spec <slug>`
+- [`branch`](../commands/branch.md) as `branch spec <slug>`: the brief's slug when the source is a brief at `<docsRoot>/brief/<slug>.md`, the program name's slug otherwise
 - [`intake`](../commands/intake.md) as `intake snapshot`, then `intake ask` before each question and `intake answer` after each answer, then `intake done`
 - [`workflow`](../commands/workflow.md) as `workflow --write`, after the table of CI steps in `observability.md` changes
 

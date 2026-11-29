@@ -177,9 +177,9 @@ export function fixtureHost(dir) {
       const since = assertDate(isoDate);
       return filterMergedSince(readJson(path.join(dir, 'merged-since.json')) ?? [], since);
     },
-    ciStatus(sha) {
+    ciStatus(sha, { skipCancelled = false } = {}) {
       assertSha(sha);
-      return reduceRuns(readJson(path.join(dir, `ci-${sha}.json`)) ?? []);
+      return reduceRuns(readJson(path.join(dir, `ci-${sha}.json`)) ?? [], { skipCancelled });
     },
     // As the GitHub host (decidedSlicekitRun): ci-<sha>.json narrowed to the slicekit workflow's
     // pull_request runs, each completed one's jobs read from jobs-<databaseId>.json (none when the file

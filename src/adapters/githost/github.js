@@ -199,9 +199,9 @@ export function githubHost(env = process.env, root = process.cwd(), exec = execF
       const args = ['pr', 'list', '--state', 'merged', '--search', `merged:>=${day}`, '--limit', '200', '--json', LIST_FIELDS];
       return filterMergedSince(ghJson(args), since);
     },
-    ciStatus(sha) {
+    ciStatus(sha, { skipCancelled = false } = {}) {
       assertSha(sha);
-      return reduceRuns(ghJson(['run', 'list', '--commit', sha, '--limit', '20', '--json', RUN_FIELDS]));
+      return reduceRuns(ghJson(['run', 'list', '--commit', sha, '--limit', '20', '--json', RUN_FIELDS]), { skipCancelled });
     },
     // D-49: the newest pull_request run of the slicekit workflow on a commit whose team command jobs
     // were decided, and its jobs, or null (decidedSlicekitRun). One `gh run list`, then one `gh run

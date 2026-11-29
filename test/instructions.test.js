@@ -499,3 +499,57 @@ test("the plan procedure describes the quick lane's combined plan step", async (
     cleanup();
   }
 });
+
+// P9/S-70 (issue #232, REQ-2.2, REQ-2.3, REQ-2.15, D-99): `/slicekit brief` commits the brief on
+// `spec/<slug>`; intake from that brief, and specify after it, work on the same branch.
+
+// The sentences of the section of `text` under the heading `from`, up to the next heading of its level.
+function sectionSentences(text, from) {
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  const at = lines.findIndex((l) => l.trim() === from);
+  assert.notEqual(at, -1, `no heading ${from}:\n${text}`);
+  const level = /^#+/.exec(from)[0];
+  const end = lines.findIndex((l, i) => i > at && new RegExp(`^${level} `).test(l));
+  return sentences(lines.slice(at + 1, end === -1 ? undefined : end).join('\n'));
+}
+
+test("intake from a brief names the brief's slug for the spec branch", async () => {
+  const { root, cleanup } = project('backend');
+  try {
+    const r = await cli(root, ['instructions', '--command', 'intake', 'docs/brief/model-benchmark.md']);
+    assert.equal(r.code, 0, r.stderr);
+    const said = sectionSentences(r.stdout, '## 1. The work branch');
+    const one = said.filter((s) => s.includes('<docsRoot>/brief/<slug>.md') && s.includes("brief's slug"));
+    assert.equal(one.length, 1, `step 1 has no one sentence naming the brief's slug for a source at <docsRoot>/brief/<slug>.md:\n${r.stdout}`);
+    assert.ok(said.some((s) => s.includes('npx slicekit branch spec <slug>')), `step 1 does not run branch spec:\n${r.stdout}`);
+  } finally {
+    cleanup();
+  }
+});
+
+test("intake from a document that is not a brief names the program's slug", async () => {
+  const { root, cleanup } = project('backend');
+  try {
+    const r = await cli(root, ['instructions', '--command', 'intake', 'requirements.docx']);
+    assert.equal(r.code, 0, r.stderr);
+    const said = sectionSentences(r.stdout, '## 1. The work branch');
+    const one = said.filter((s) => s.includes('program name') && /\botherwise\b|any other source|not a brief/i.test(s));
+    assert.equal(one.length, 1, `step 1 has no one sentence naming the program's slug for a source that is not a brief:\n${r.stdout}`);
+  } finally {
+    cleanup();
+  }
+});
+
+test('specify names the branch that holds the newest snapshot', async () => {
+  const { root, cleanup } = project('backend');
+  try {
+    const r = await cli(root, ['instructions', '--command', 'specify']);
+    assert.equal(r.code, 0, r.stderr);
+    const said = sentences(r.stdout);
+    const one = said.filter((s) => s.includes('newest snapshot') && s.includes('branch') && s.includes('slug'));
+    assert.equal(one.length, 1, `no one sentence of specify takes the slug of the branch that holds the newest snapshot:\n${r.stdout}`);
+    assert.ok(!said.some((s) => s.startsWith('The slug is the program name')), `specify still takes the program name for the slug:\n${r.stdout}`);
+  } finally {
+    cleanup();
+  }
+});

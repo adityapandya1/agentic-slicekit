@@ -318,3 +318,67 @@ test('the review start step carries the independent reviewer and build verdict -
     },
   );
 });
+
+// P9/S-70 (issue #230, REQ-2.16, D-104): build verdict leaves a round 1 blocker at in-review while a
+// round is left, so next reads the latest verdict there: the fixer while it has blockers, build finish
+// once it has none.
+const R1_FILE = '.slicekit/reviews/P1-S-01-r1.md';
+const r1Verdict = (rows) =>
+  [
+    `Verdict: ${rows.length > 0 ? 'BLOCK' : 'APPROVE'}`,
+    '',
+    '| ID | File:line | What is wrong | Why it matters | How verified |',
+    '|---|---|---|---|---|',
+    ...rows,
+    '',
+    '## Checklists run',
+    '',
+    '- Done when 1.',
+    '',
+    '## Not checked',
+    '',
+    '- Nothing else.',
+    '',
+  ].join('\n');
+
+function inReviewAfterRound1(blockers) {
+  return {
+    files: { [R1_FILE]: r1Verdict(blockers > 0 ? ['| B-1 | src/a.js:1 | It returns 1. | The test wants 2. | ran: node --test |'] : []) },
+    state: (head) =>
+      sliceState({
+        state: 'in-review',
+        branch: 'slice/P1-S-01-the-thing',
+        redCommit: head,
+        pr: PR7(head),
+        verdicts: [{ round: 1, path: R1_FILE, blockers, independent: false, headSha: head }],
+        history: [
+          { from: 'building', to: 'draft-pr', at: '2026-11-23T10:00:00.000Z', by: 'cli', evidence: { testExit: 0, checkExit: 0, pr: { number: 7, headSha: head } } },
+          { from: 'draft-pr', to: 'in-review', at: '2026-11-23T10:10:00.000Z', by: 'cli', evidence: { verdict: { round: 1, path: R1_FILE, blockers, independent: false } } },
+        ],
+      }),
+  };
+}
+
+test('at in-review with a round 1 blocker next names the fixer', () => {
+  withFixture(inReviewAfterRound1(1), (p) => {
+    const r = next(p);
+    assert.equal(r.code, 0, r.stderr);
+    assert.ok(r.lines.length >= 2, `slicekit next printed fewer than two lines: ${r.stdout}`);
+    assert.match(r.lines[0], /P1\/S-01/, `the first line does not name the slice: ${r.lines[0]}`);
+    assert.match(r.lines[0], /B-1/, `the first line does not name the open blocker B-1: ${r.lines[0]}`);
+    const wt = `${p.root.split(path.sep).join('/')}/.worktrees/P1-S-01`;
+    assert.equal(r.lines[1], `slicekit instructions fixer ${ID} --worktree ${wt}`, `the second line is not the fixer: ${r.stdout}`);
+    assert.doesNotMatch(r.stdout, /build finish/, `slicekit next names build finish while B-1 is open: ${r.stdout}`);
+  });
+});
+
+test('at in-review with no blocker next names build finish', () => {
+  withFixture(inReviewAfterRound1(0), (p) => {
+    const r = next(p);
+    assert.equal(r.code, 0, r.stderr);
+    assert.ok(r.lines.length >= 2, `slicekit next printed fewer than two lines: ${r.stdout}`);
+    const wt = `${p.root.split(path.sep).join('/')}/.worktrees/P1-S-01`;
+    assert.equal(r.lines[1], `slicekit build finish ${ID} --worktree ${wt}`, `the second line is not build finish: ${r.stdout}`);
+    assert.doesNotMatch(r.stdout, /instructions fixer/, `slicekit next names the fixer with no blocker: ${r.stdout}`);
+  });
+});

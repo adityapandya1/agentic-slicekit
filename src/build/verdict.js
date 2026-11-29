@@ -187,6 +187,20 @@ export function extraRounds(root, cfg, id) {
   return readDecisions(text).rows.filter((r) => r.table === 'settled' && names.test(r.answer) && /\bone more round\b/i.test(r.answer)).length;
 }
 
+// The default branch fetched from origin, as `review start` fetches it, so the decision rows
+// extraRounds counts include one merged on origin since the last fetch (issue #215, D-101). -> null,
+// or the line saying the fetch failed and the local copy is counted.
+export function fetchDefaultBranch(root, cfg) {
+  const branch = cfg.defaultBranch;
+  try {
+    git(root, ['fetch', '-q', 'origin', `+refs/heads/${branch}:refs/remotes/origin/${branch}`]);
+    return null;
+  } catch (e) {
+    if (!(e instanceof GitError)) throw e;
+    return `could not fetch ${branch} from origin; the decision rows are counted from the local copy, ${defaultRef(root, cfg).replace(/^refs\/(?:remotes|heads)\//, '')}`;
+  }
+}
+
 // Whether one more independent round may start after the independent verdicts recorded, given as
 // their blocker counts in round order: the first always; a second only when the first left a blocker;
 // any later one only with a decision row for it (`extra` rows allow `extra` rounds beyond those).
@@ -498,6 +512,10 @@ export function recordVerdict(root, cfg, host, id, file, { worktree, independent
     onFetchFail: resuming ? 'last-fetch' : `could not reach origin to check ${held.branch}; a new verdict needs a fresh fetch`,
   });
 
+  // An independent round counts the decision rows on the default branch as origin has it now.
+  const fetchNote = independent ? fetchDefaultBranch(root, cfg) : null;
+  const noted = (r) => (fetchNote ? { ...r, fetchNote } : r);
+
   if (resuming) {
     assertBuilt(wt, id, current);
     // The round as committed: a hand edit of the working copy since does not change what it says.
@@ -508,7 +526,7 @@ export function recordVerdict(root, cfg, host, id, file, { worktree, independent
     }
     const v = checked(text, rel, name, independent);
     const result = outcomeOf(root, cfg, id, current.pr.number, k, v, verdicts, independent, rounds);
-    return withNextPath(root, id, finish(wt, cfg, host, id, current, result, verdicts, independent), verdicts, independent);
+    return noted(withNextPath(root, id, finish(wt, cfg, host, id, current, result, verdicts, independent), verdicts, independent));
   }
 
   // D-18: two in-loop rounds, one for a quick slice (D-103); independent verdicts (D-39) do not count against them.
@@ -547,5 +565,5 @@ export function recordVerdict(root, cfg, host, id, file, { worktree, independent
   commitBookkeeping(wt, id, `verdict r${k}`, [rel]);
   const state = recordState(wt, cfg, id, 'in-review', { verdict: { round: k, path: rel, blockers: blockerCount, independent } });
   const result = outcomeOf(root, cfg, id, state.pr.number, k, v, state.verdicts, independent, rounds);
-  return withNextPath(root, id, finish(wt, cfg, host, id, state, result, state.verdicts, independent), state.verdicts, independent);
+  return noted(withNextPath(root, id, finish(wt, cfg, host, id, state, result, state.verdicts, independent), state.verdicts, independent));
 }

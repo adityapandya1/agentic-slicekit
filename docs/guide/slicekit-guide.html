@@ -437,7 +437,7 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
     <p>None. The session itself asks the questions, one at a time: a product pass (purpose, users, components, existing systems, constraints, out of scope, interfaces), then a platform pass that fills <code>platform.md</code> and <code>observability.md</code>.</p>
     <h5 id="slash-intake--commands-its-procedure-runs">Commands its procedure runs</h5>
     <ul>
-      <li><a href="#commands-branch"><code>branch</code></a> as <code>branch spec &lt;slug&gt;</code></li>
+      <li><a href="#commands-branch"><code>branch</code></a> as <code>branch spec &lt;slug&gt;</code>: the brief's slug when the source is a brief at <code>&lt;docsRoot&gt;/brief/&lt;slug&gt;.md</code>, the program name's slug otherwise</li>
       <li><a href="#commands-intake"><code>intake</code></a> as <code>intake snapshot</code>, then <code>intake ask</code> before each question and <code>intake answer</code> after each answer, then <code>intake done</code></li>
       <li><a href="#commands-workflow"><code>workflow</code></a> as <code>workflow --write</code>, after the table of CI steps in <code>observability.md</code> changes</li>
     </ul>
@@ -456,7 +456,7 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
     <p>None. The session writes the spec files from the snapshots and the decision rows only. Where no source supports a claim it writes a <code>[NEEDS CLARIFICATION: …]</code> marker and does not guess.</p>
     <h5 id="slash-specify--commands-its-procedure-runs">Commands its procedure runs</h5>
     <ul>
-      <li><a href="#commands-branch"><code>branch</code></a> as <code>branch spec &lt;slug&gt;</code></li>
+      <li><a href="#commands-branch"><code>branch</code></a> as <code>branch spec &lt;slug&gt;</code>, the slug of the branch that holds the newest intake snapshot</li>
       <li><a href="#commands-stage"><code>stage</code></a> as <code>stage require clarify</code></li>
       <li><a href="#commands-spec"><code>spec</code></a> as <code>spec verify</code>, until it exits 0</li>
       <li><a href="#commands-check"><code>check</code></a></li>
@@ -718,7 +718,7 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
     <pre class="syn"><span class="l">slicekit branch &lt;spec|gaps|plan|release&gt; &lt;slug&gt;</span></pre>
     <p>The branch is <code>&lt;kind&gt;/&lt;slug&gt;</code>. A new branch is cut from the default branch as origin has it, after a fetch. A branch that exists here or on origin is taken up where it stands. Untracked files go along; changes to tracked files are refused, with one exception, the migrated config below.</p>
     <p>A <code>release</code> branch is treated differently. One that is behind the default branch's tip and holds no commit of its own is moved to that tip, and the command says so. One that holds its own commits is refused with one of three lines: the open pull request of that branch, a line saying the git host could not be asked, or the next slug to run the command with: the next free number of the slug's family, <code>&lt;slug&gt;-2</code> or the first number after it that no branch here or on origin has. The git host is also asked about each numbered branch of the slug, <code>release/&lt;slug&gt;-&lt;n&gt;</code>, that holds commits the default branch lacks: an open pull request on any of them refuses, the line names that pull request and its branch, and no further slug is named. A numbered slug given directly, <code>&lt;slug&gt;-&lt;n&gt;</code> with <code>&lt;n&gt;</code> 2 or more, belongs to the same family: the host is asked about <code>release/&lt;slug&gt;</code> and every <code>release/&lt;slug&gt;-&lt;n&gt;</code>, and the next slug named is <code>&lt;slug&gt;-&lt;n+1&gt;</code> or the first number after it that is free, never <code>&lt;slug&gt;-&lt;n&gt;-2</code>.</p>
-    <p>The slug is the program name in lower case with other characters turned into dashes; for <code>release</code> it is the phase in lower case. It holds lowercase letters, digits and dashes, at most 60 characters, and does not start with a dash.</p>
+    <p>The slug is the program name in lower case with other characters turned into dashes; for <code>release</code> it is the phase in lower case. A <code>spec</code> branch after <code>/slicekit brief</code> takes the brief's slug: intake from <code>&lt;docsRoot&gt;/brief/&lt;slug&gt;.md</code> runs <code>branch spec &lt;slug&gt;</code>, and specify takes the slug of the branch that holds the newest snapshot, so the brief, the snapshot and the spec share one branch. It holds lowercase letters, digits and dashes, at most 60 characters, and does not start with a dash.</p>
     <h5 id="commands-branch--a-migrated-config">A migrated config</h5>
     <p>A kit with a newer config version migrates <code>.slicekit/config.json</code> on the first command that is not <code>hook</code>, and writes the file once (REQ-5.6). <code>slicekit branch</code> is one of the two cases where it does not (D-93):</p>
     <ul>

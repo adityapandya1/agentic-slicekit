@@ -192,8 +192,19 @@ function sliceStep(root, cfg, slice, rows) {
         reviewThen,
       );
     }
-    case 'in-review':
+    case 'in-review': {
+      // build verdict leaves an in-loop blocker at in-review while a round is left (issue #230): the
+      // fixer answers it, as at changes-requested; build finish would refuse the open blocker.
+      const latest = verdicts.at(-1);
+      const blockers = latest && !latest.independent ? latestBlockers(root, wt, latest, reviewWt) : [];
+      if (blockers.length > 0 && inLoop < rounds) {
+        return agent(
+          `${id} has open blockers ${blockers.join(', ')} on #${n}: the fixer answers them, then build commit and build pr open the round ${verdicts.length + 1} review (/slicekit build, step 7)`,
+          `${cli} instructions fixer ${id} --worktree ${wt}`,
+        );
+      }
       return agent(`${id} is in-review on #${n}: wait for green CI and mark the pull request ready (/slicekit build, step 9)`, `${cli} build finish ${id} --worktree ${wt}`);
+    }
     case 'changes-requested': {
       const latest = verdicts.at(-1);
       const blockers = latestBlockers(root, wt, latest, reviewWt);
