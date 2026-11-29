@@ -1254,13 +1254,13 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
     </table></div>
     <p><code>slicekit models apply</code> prints one line per file whose model changed, as <code>&lt;file&gt; &lt;old&gt; -&gt; &lt;new&gt;</code> (<code>none</code> for a command file with no <code>model:</code> line), or <code>no change</code>. It changes no other file. <code>slicekit update</code> keeps the values, because it renders from the same map.</p>
     <p><code>/slicekit-&lt;command&gt;</code> runs on the model the map names for it; <code>/slicekit &lt;command&gt;</code> runs on the session's model. A change to the map reaches the default branch in a pull request, like any other change.</p>
-    <p>A file it cannot write with its model line alone is left as it is and named: one that is missing, one edited since slicekit wrote it, or one whose template changed in a kit upgrade that <code>slicekit update</code> has not written yet.</p>
+    <p>A file it cannot write with its model line alone is left as it is and named: one that is missing, one edited since slicekit wrote it, or one whose template changed in a kit upgrade that <code>slicekit update</code> has not written yet. A role the map names whose file the project's shape does not render (<code>designer</code> in a backend project) is named on stderr; the other files are written as usual.</p>
     <h5 id="commands-models--what-it-reads-and-writes">What it reads and writes</h5>
     <p>Reads the config, the kit's templates, the rendered files and their reference copies under <code>.slicekit/rendered/</code>. Writes the agent and command files whose model changed, and their reference copies. It commits nothing.</p>
     <h5 id="commands-models--exit-codes">Exit codes</h5>
     <ul class="exits">
       <li><b>0</b><span>the files are written, or <code>no change</code></span></li>
-      <li><b>1</b><span>a file was left as it is; the reason is on stderr</span></li>
+      <li><b>1</b><span>a file was left as it is, or a mapped role's file is not rendered for the project's shape; the reason is on stderr</span></li>
       <li><b>2</b><span>bad usage, an unknown role or a value that is not a model ID</span></li>
     </ul>
     <h5 id="commands-models--example">Example</h5>

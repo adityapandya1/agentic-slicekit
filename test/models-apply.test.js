@@ -206,3 +206,19 @@ test('apply with an unchanged map prints no change and changes no file', () => {
   assert.deepEqual(outLines(r.stdout), ['no change']);
   assert.deepEqual(changedFiles(before, snapshot(root)), []);
 });
+
+test("a mapped role whose file the shape does not render is named and exits 1", () => {
+  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'slicekit-models-')));
+  const init = runCli(['init', '--shape', 'backend', '--name', 'demo'], { cwd: root });
+  assert.equal(init.code, 0, init.stderr);
+  assert.ok(!fs.existsSync(path.join(root, agentFile('designer'))), 'a backend project renders designer.md');
+
+  setModels(root, { designer: MODEL, reviewer: OTHER });
+  const r = runCli(['models', 'apply'], { cwd: root });
+  assert.equal(r.code, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /models\.designer: .*\.claude\/agents\/designer\.md/);
+  // The other mapped files are written as usual.
+  assert.deepEqual(outLines(r.stdout), [`${agentFile('reviewer')} inherit -> ${OTHER}`]);
+  assert.equal(modelOf(root, agentFile('reviewer')), OTHER);
+  assert.ok(!fs.existsSync(path.join(root, agentFile('designer'))), 'models apply wrote designer.md');
+});

@@ -2,11 +2,12 @@
 // command files from the models map in .slicekit/config.json, and prints one line per file whose
 // model: changed, as `<file> <old> -> <new>`, or `no change`. It writes no other file: a file whose
 // fresh render differs in more than its model: line (a kit upgrade slicekit update has not applied
-// yet), one edited since slicekit wrote it, or one that is missing, is left as it is and named.
+// yet), one edited since slicekit wrote it, or one that is missing, is left as it is and named, and
+// so is a mapped role whose file the project's shape does not render; either exits 1.
 // The change reaches the default branch in a pull request, as any other change does (D-109).
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { ConfigError, loadConfig } from '../config.js';
+import { AGENT_ROLES, ConfigError, loadConfig } from '../config.js';
 import { writeText } from '../fs.js';
 import { RENDERED, installedVersion, kitVersion } from '../render/index.js';
 import { modelFor } from '../render/entry.js';
@@ -57,6 +58,13 @@ async function run(args, io) {
 
   const changed = [];
   const left = [];
+  // A role the map names whose file the project's shape does not render (designer in a backend
+  // project) carries its model in no file; it is named so the exit is not 0.
+  const rendered = new Set(entries.map((e) => e.dest));
+  for (const role of Object.keys(cfg.models ?? {})) {
+    const dest = AGENT_ROLES.includes(role) ? `.claude/agents/${role}.md` : `.claude/commands/slicekit-${role}.md`;
+    if (!rendered.has(dest)) left.push(`models.${role}: the ${cfg.shape} shape renders no ${dest}; the model is written nowhere`);
+  }
   for (const item of plan) {
     if (item.status === 'same') continue;
     if (item.status !== 'changed') {
