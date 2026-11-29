@@ -1,11 +1,11 @@
 {
   "slice": "P9/S-64",
-  "state": "in-review",
+  "state": "draft-pr",
   "branch": null,
   "pr": {
     "number": 237,
     "url": "https://github.com/adityapandya1/agentic-slicekit/pull/237",
-    "headSha": "82853fda8702b93a07bbc37a90f4df04451e09e2"
+    "headSha": "3591003c558c55a4b2c81cfb8f24f3e5133f7db3"
   },
   "redCommit": "fab4f37669046314fc251a91ad33bb9dcf40fc44",
   "frozenTests": [
@@ -51,11 +51,7 @@
       "headSha": "82853fda8702b93a07bbc37a90f4df04451e09e2"
     }
   ],
-  "ci": {
-    "sha": "e371a6192fff8c46d50737de149e84973d705b43",
-    "status": "success",
-    "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/46260466096"
-  },
+  "ci": null,
   "mergedAt": null,
   "handoff": null,
   "history": [
@@ -170,6 +166,22 @@
           "path": ".slicekit/reviews/P9-S-64i-r2.md",
           "blockers": 0,
           "independent": true
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "draft-pr",
+      "at": "2026-11-29T17:24:17.458Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 237,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/237",
+          "headSha": "3591003c558c55a4b2c81cfb8f24f3e5133f7db3",
+          "title": "[P9/S-64] Models per role"
         }
       }
     }
