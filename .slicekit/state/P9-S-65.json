@@ -1,6 +1,6 @@
 {
   "slice": "P9/S-65",
-  "state": "tests-red",
+  "state": "building",
   "branch": null,
   "pr": null,
   "redCommit": "f313ed797dfb5559fae44335c8cedb0f4578758c",
@@ -91,6 +91,13 @@
           }
         ]
       }
+    },
+    {
+      "from": "tests-red",
+      "to": "building",
+      "at": "2026-11-29T18:12:23.862Z",
+      "by": "cli",
+      "evidence": {}
     }
   ]
 }
