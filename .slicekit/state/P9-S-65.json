@@ -1,8 +1,12 @@
 {
   "slice": "P9/S-65",
-  "state": "building",
+  "state": "draft-pr",
   "branch": null,
-  "pr": null,
+  "pr": {
+    "number": 240,
+    "url": "https://github.com/adityapandya1/agentic-slicekit/pull/240",
+    "headSha": "9b9a3e43186613d9a4f7c18853b3a7eeb7886890"
+  },
   "redCommit": "f313ed797dfb5559fae44335c8cedb0f4578758c",
   "frozenTests": [
     {
@@ -107,6 +111,22 @@
       "evidence": {
         "amendCommit": "8cba3811080fb2f87bf3b63f61900efcba30d28b",
         "reason": "remove the pending markers: templates/bench/pack/ and docs/guide/commands/bench.md now exist"
+      }
+    },
+    {
+      "from": "building",
+      "to": "draft-pr",
+      "at": "2026-11-29T18:41:04.423Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 240,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/240",
+          "headSha": "9b9a3e43186613d9a4f7c18853b3a7eeb7886890",
+          "title": "[P9/S-65] Task picker"
+        }
       }
     }
   ]
