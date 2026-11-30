@@ -1,6 +1,6 @@
 {
   "slice": "P9/S-67",
-  "state": "draft-pr",
+  "state": "in-review",
   "branch": null,
   "pr": {
     "number": 250,
@@ -43,7 +43,15 @@
     }
   ],
   "unfrozen": [],
-  "verdicts": [],
+  "verdicts": [
+    {
+      "round": 1,
+      "path": ".slicekit/reviews/P9-S-67-r1.md",
+      "blockers": 0,
+      "independent": false,
+      "headSha": "cea6a59e685c032968790dc0cea0532f3b4f4fa3"
+    }
+  ],
   "ci": null,
   "mergedAt": null,
   "handoff": null,
@@ -115,6 +123,20 @@
           "url": "https://github.com/adityapandya1/agentic-slicekit/pull/250",
           "headSha": "cea6a59e685c032968790dc0cea0532f3b4f4fa3",
           "title": "[P9/S-67] Scorer"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-11-30T13:47:26.245Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 1,
+          "path": ".slicekit/reviews/P9-S-67-r1.md",
+          "blockers": 0,
+          "independent": false
         }
       }
     }
