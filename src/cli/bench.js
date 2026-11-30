@@ -16,7 +16,7 @@ import { packTasks, PACK_PATH } from '../bench/pack.js';
 import { projectAgents, suggestTasks, taskRecord } from '../bench/tasks.js';
 import { capOf, estimate, NO_CAP, timeoutOf, trialsOf, usd } from '../bench/cap.js';
 import { claudeVersion, MODEL_ID, probeModel, runTrial, shellUnsafe, trialPermissionArgs } from '../bench/claude.js';
-import { ScoreError, scoreTrial } from '../bench/score.js';
+import { ScoreError, scoreTrial, unscored } from '../bench/score.js';
 import { BenchError, makeTrialFolder, removeFolders, planTrials, readConfirmed, runFileName, taskFiles, trialPrompt, writeRunFile } from '../bench/run.js';
 
 const USAGE = 'bench pick [--confirm] | bench run --models <id,…> [--yes]';
@@ -122,10 +122,10 @@ async function benchRun(root, cfg, values, io) {
 
   // Review r1, H-1: each agent's permission mode and tools. On Windows the .cmd runs through cmd.exe,
   // which would change a test command holding a double quote or a percent sign.
-  const permissions = new Map(tasks.map((t) => [t.agent, trialPermissionArgs(t.agent, cfg.commands?.test)]));
+  const permissions = new Map(tasks.map((t) => [t.agent, trialPermissionArgs(t.agent, cfg.commands?.test, cfg.cli)]));
   const unsafe = shellUnsafe([...permissions.values()].flat(), env);
   if (unsafe !== null) {
-    io.stderr(`slicekit: the trial tool rule ${unsafe} cannot be passed through cmd.exe: commands.test holds a double quote or a percent sign\n`);
+    io.stderr(`slicekit: the trial tool rule ${unsafe} cannot be passed through cmd.exe: commands.test or cli holds a double quote or a percent sign\n`);
     return 1;
   }
   // Review r1, H-2: every run is killed past bench.timeout minutes.
@@ -196,7 +196,8 @@ async function benchRun(root, cfg, values, io) {
         entry.score = await scoreTrial(root, cfg, p.task, entry, { folder, result: r.result ?? '', env });
       } catch (e) {
         if (!(e instanceof ScoreError)) throw e;
-        entry.score = { passed: false, reason: e.message };
+        // Review r1, H-5: a trial that cannot be scored keeps its time, tokens, cost and turns.
+        entry.score = unscored(entry, e.message);
       }
       if (typeof entry.score.reviews?.costUsd === 'number') spent += entry.score.reviews.costUsd;
       trials.push(entry);

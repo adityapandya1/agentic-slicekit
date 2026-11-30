@@ -6,13 +6,16 @@
 //                   with the reference answer laid over them
 //   reviewer        its verdict finds the planted defect; on a task with none planted each finding
 //                   is a false alarm
-//   auditor         its gaps file (or findings) names the planted defect; false alarms as above
+//   auditor         a row its `gaps add` wrote to the gaps file in its folder names the planted
+//                   defect's file; with no gaps file written, its final reply's findings are read
+//                   instead, and the score's `read` says which; false alarms as above
 //   fixer           the frozen tests pass, a reviewer re-check finds the replayed blocker gone, and
 //                   no file outside the finding changed
 //   ops             its report names the slice and the file of the planted defect, and it changed no
 //                   file of its own
-//   designer        in a fullstack project only: its verdict finds the broken design rule; false
-//                   alarms on an unbroken screen
+//   designer        in a fullstack project only: a finding of its verdict names the screen's file
+//                   and the broken rule (the removed alt or aria-label attribute); false alarms on
+//                   an unbroken screen
 //
 // brief, intake, specify, plan and the step runner have no scorer (D-113).
 //
@@ -21,6 +24,7 @@
 // review after the task: one Claude Code run (C-4) of the reviewer on the project's reviewer model,
 // counted in `reviews.blockers`. A fixer's review after the task is its re-check. A result whose
 // tests fail is not reviewed: it fails on its tests alone, and the run spends nothing more on it.
+// Every score holds `reviews`: a trial not reviewed has `blockers: null` and says why in `skipped`.
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { parseVerdict } from '../verdict.js';
@@ -172,17 +176,69 @@ function verdictText(root, task) {
 const sameFile = (a, b) => typeof a === 'string' && typeof b === 'string' && (a === b || a.endsWith(`/${b}`) || b.endsWith(`/${a}`));
 const near = (line, target) => line === null || target === null || target === undefined || Math.abs(line - target) <= 2;
 
-// The findings a judging agent's result raises: the verdict's findings table rows and, for an
-// auditor, its gaps rows. [{ file, line }].
-function raised(agent, result) {
-  const out = parseVerdict(result ?? '', null).findings.map((f) => ({ file: f.file, line: f.line }));
+// A gap row as a finding: the file and line its Where cell names.
+function gapFinding(g) {
+  const m = /([A-Za-z0-9_./-]+\.[A-Za-z0-9]+)(?::(\d+))?/.exec(g.where);
+  return { file: m ? m[1] : g.where, line: m?.[2] ? Number(m[2]) : null, text: `${g.where} ${g.what}` };
+}
+
+// The gap rows the trial wrote: the rows of the gaps file in its folder that the file it was given
+// did not hold. Null when the trial wrote no gaps file (the file is absent or unchanged).
+function writtenGaps(cfg, given, now) {
+  const rel = path.posix.join(String(cfg.docsRoot ?? 'docs').replace(/\\/g, '/'), 'spec', 'gaps.md');
+  if (!(rel in now) || (rel in given && lf(given[rel]) === lf(now[rel]))) return null;
+  const before = new Set(readGaps(lf(given[rel] ?? '')).rows.map((g) => `${g.id}|${g.where}|${g.what}`));
+  return readGaps(lf(now[rel])).rows.filter((g) => !before.has(`${g.id}|${g.where}|${g.what}`));
+}
+
+// The findings a judging agent raises, [{ file, line, text }], and where they were read. Review r1,
+// H-2: an auditor's are the gap rows it wrote to the gaps file in its folder; only when it wrote no
+// gaps file are they read from its final reply (the verdict's findings table, then gaps rows).
+function raised(agent, result, cfg, given, now) {
   if (agent === 'auditor') {
-    for (const g of readGaps(result ?? '').rows) {
-      const m = /([A-Za-z0-9_./-]+\.[A-Za-z0-9]+)(?::(\d+))?/.exec(g.where);
-      out.push({ file: m ? m[1] : g.where, line: m?.[2] ? Number(m[2]) : null });
-    }
+    const gaps = writtenGaps(cfg, given, now);
+    if (gaps !== null) return { read: 'gaps file', findings: gaps.map(gapFinding) };
   }
-  return out;
+  const findings = parseVerdict(result ?? '', null).findings.map((f) => ({ file: f.file, line: f.line, text: `${f.wrong} ${f.why}` }));
+  if (agent === 'auditor') findings.push(...readGaps(String(result ?? '')).rows.map(gapFinding));
+  return { read: 'reply', findings };
+}
+
+// The design rule a designer task broke: the attribute the planter removed from the screen's line,
+// read from the reference answer; null when that line holds neither.
+function brokenRule(root, task, defect) {
+  const text = referenceFiles(root, task)[defect.file];
+  const line = typeof text === 'string' ? lf(text).split('\n')[(defect.line ?? 0) - 1] : undefined;
+  const m = /\s(alt|aria-label)=/.exec(line ?? '');
+  return m ? m[1] : null;
+}
+
+// Whether a finding's text names the rule: the removed attribute or, with it unknown, alt or
+// aria-label.
+function namesRule(f, rule) {
+  const name = rule ?? '(?:alt|aria-label)';
+  return new RegExp(`(?:^|[^\\w-])${name}(?:[^\\w-]|$)`, 'i').test(f.text ?? '');
+}
+
+// The trial's time, tokens, cost and turns from its record.
+function numbers(trial) {
+  return {
+    durationMs: trial?.durationMs ?? null,
+    tokens: trial?.tokens ?? null,
+    costUsd: trial?.costUsd ?? null,
+    turns: trial?.turns ?? null,
+  };
+}
+
+// Review r1, H-5: the score of a trial whose scoring threw, with its time, tokens, cost and turns
+// from the trial's record.
+export function unscored(trial, reason) {
+  return {
+    passed: false,
+    reason,
+    ...numbers(trial),
+    reviews: { blockers: null, skipped: `not scored: ${reason}` },
+  };
 }
 
 function fail(score, reason) {
@@ -198,14 +254,13 @@ export async function scoreTrial(root, cfg, task, trial, { folder, result = '', 
   if (!SCORED.includes(agent)) throw new ScoreError(`${agent} has no scorer: brief, intake, specify, plan and the step runner are not benchmarked (D-113)`);
   if (agent === 'designer' && cfg.shape !== 'fullstack') throw new ScoreError(`a designer trial is scored only in a fullstack project; this project's shape is ${cfg.shape}`);
 
+  const coding = agent === 'developer' || agent === 'fixer';
   const score = {
     passed: false,
     reason: null,
-    durationMs: trial.durationMs ?? null,
-    tokens: trial.tokens ?? null,
-    costUsd: trial.costUsd ?? null,
-    turns: trial.turns ?? null,
-    reviews: null,
+    ...numbers(trial),
+    // Review r1, H-3: a judging trial is not coding work, so no review follows it.
+    reviews: coding ? null : { blockers: null, skipped: 'not coding work' },
     tests: null,
     check: null,
     changedTests: [],
@@ -213,8 +268,11 @@ export async function scoreTrial(root, cfg, task, trial, { folder, result = '', 
     falseAlarms: null,
     found: null,
   };
-  if (trial.timedOut) return fail(score, 'the trial was killed at bench.timeout');
-  if (trial.isError) return fail(score, `the trial's run failed${trial.error ? `: ${trial.error}` : ''}`);
+  if (trial.timedOut || trial.isError) {
+    if (score.reviews === null) score.reviews = { blockers: null, skipped: "not reviewed: the trial's run did not finish" };
+    if (trial.timedOut) return fail(score, 'the trial was killed at bench.timeout');
+    return fail(score, `the trial's run failed${trial.error ? `: ${trial.error}` : ''}`);
+  }
 
   // What the trial's folder held when it started: a trial folder holds no .git and no .claude/.
   const given = folderFiles(taskFiles(root, task));
@@ -274,11 +332,24 @@ export async function scoreTrial(root, cfg, task, trial, { folder, result = '', 
   }
 
   // reviewer, auditor, designer: the planted defect found, or the false alarms on none planted.
-  const findings = raised(agent, result);
+  const { read, findings } = raised(agent, result, cfg, given, now);
+  if (agent === 'auditor') score.read = read;
   if (defect) {
-    score.found = findings.some((f) => sameFile(f.file, defect.file) && near(f.line, defect.line)) || (findings.length === 0 && agent === 'designer' && String(result).includes(defect.file));
-    score.falseAlarms = findings.filter((f) => !(sameFile(f.file, defect.file) && near(f.line, defect.line))).length;
-    if (!score.found) return fail(score, `the planted ${defect.kind} in ${defect.file}${defect.line ? `:${defect.line}` : ''} was not found`);
+    // Review r1, H-1: a designer finds the break only with a finding that names the screen's file
+    // and the broken rule. Review r1, H-2: a gap row the auditor wrote finds it when it names its file.
+    const rule = agent === 'designer' ? brokenRule(root, task, defect) : null;
+    const hits = (f) => {
+      if (agent === 'designer') return sameFile(f.file, defect.file) && namesRule(f, rule);
+      if (agent === 'auditor' && read === 'gaps file') return sameFile(f.file, defect.file) || String(f.text).includes(defect.file);
+      return sameFile(f.file, defect.file) && near(f.line, defect.line);
+    };
+    score.found = findings.some(hits);
+    score.falseAlarms = findings.filter((f) => !hits(f)).length;
+    if (agent === 'designer') score.rule = rule;
+    if (!score.found) {
+      const what = agent === 'designer' ? `the removed ${rule ?? 'alt or aria-label'} attribute` : `the planted ${defect.kind}`;
+      return fail(score, `${what} in ${defect.file}${defect.line ? `:${defect.line}` : ''} was not found${agent === 'auditor' ? ` (read the ${read})` : ''}`);
+    }
     score.passed = true;
     return score;
   }

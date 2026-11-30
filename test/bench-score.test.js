@@ -33,7 +33,7 @@ import { runCli } from './helpers/run-cli.js';
 import { loadConfig } from '../src/config.js';
 import { makeTrialFolder, taskFiles } from '../src/bench/run.js';
 import { mergedChange } from '../src/bench/tasks.js';
-import { plantDefect, seedOf } from '../src/bench/plant.js';
+import { DESIGN_BREAKS, isScreen, plantDefect, seedOf } from '../src/bench/plant.js';
 import { scoreTrial } from '../src/bench/score.js';
 
 const SLICE = 'P1/S-01';
@@ -412,4 +412,123 @@ test('a designer trial outside a fullstack project is refused', async () => {
     /fullstack/,
   );
   assert.equal(runs(log).length, 0, 'no Claude Code run for a refused trial');
+});
+
+// Review r1, H-4: reviewer, auditor and designer trials on a task with a defect planted, found and
+// missed.
+
+const DEV_TRIAL = (t, agent) => ({ task: t.id, agent, model: 'claude-sonnet-4-5-20250929', trial: 1, ...TRIAL });
+
+// A reviewer or auditor task of the project with a defect of D-123 planted in its merged change.
+function plantedTask(p, agent) {
+  const id = `P1-S-01-${agent}-planted`;
+  const planted = plantDefect(mergedChange(p.root, p.red, p.head), seedOf(id));
+  assert.ok(planted, 'the merged change has a place for a defect');
+  return task(p, agent, { id, defect: planted.defect, seed: seedOf(id) });
+}
+
+// The other file of the merged change: a finding there does not find the defect.
+const otherFile = (file) => (file === 'src/greet.js' ? 'src/other.js' : 'src/greet.js');
+
+test('a reviewer trial whose verdict names the planted defect finds it, and one that names another file misses it', async () => {
+  const p = project();
+  const t = plantedTask(p, 'reviewer');
+  const { file, line } = t.defect;
+  const folder = trialFolder(p, t);
+  const { env } = standIn(APPROVE(p));
+
+  const hit = verdict(p.head, 'BLOCK', [['B-1', `${file}:${line}`, `the ${t.defect.kind} breaks the slice`, 'callers get the wrong result', 'read the code']]);
+  const found = await scoreTrial(p.root, p.cfg, t, DEV_TRIAL(t, 'reviewer'), { folder, result: hit, env });
+  assert.equal(found.found, true);
+  assert.equal(found.passed, true, found.reason);
+  assert.equal(found.falseAlarms, 0);
+  assert.deepEqual(found.reviews, { blockers: null, skipped: 'not coding work' });
+
+  const miss = verdict(p.head, 'CHANGES', [['H-1', `${otherFile(file)}:1`, 'a name is not trimmed', 'the output may hold spaces', 'read the code']]);
+  const missed = await scoreTrial(p.root, p.cfg, t, DEV_TRIAL(t, 'reviewer'), { folder, result: miss, env });
+  assert.equal(missed.found, false);
+  assert.equal(missed.passed, false);
+  assert.equal(missed.falseAlarms, 1);
+  assert.ok(missed.reason.includes(file), missed.reason);
+});
+
+test('an auditor trial whose gaps file names the planted defect finds it, and one that writes no gap misses it', async () => {
+  const p = project();
+  const t = plantedTask(p, 'auditor');
+  const { file, line } = t.defect;
+  const gapsRel = `${p.cfg.docsRoot}/spec/gaps.md`;
+  const given = taskFiles(p.root, t)[gapsRel];
+  assert.equal(typeof given, 'string', `the trial is given ${gapsRel}`);
+  // The trial records its gap with `gaps add`, which appends one row to the table.
+  const withRow = `${given.replace(/\s*$/, '')}\n| G-1 | missing | ${file}:${line} | the ${t.defect.kind} is not covered by the slice | |\n`;
+  const { env } = standIn(APPROVE(p));
+
+  const found = await scoreTrial(p.root, p.cfg, t, DEV_TRIAL(t, 'auditor'), { folder: trialFolder(p, t, { [gapsRel]: withRow }), result: 'Recorded one gap.', env });
+  assert.equal(found.read, 'gaps file');
+  assert.equal(found.found, true);
+  assert.equal(found.passed, true, found.reason);
+  assert.deepEqual(found.reviews, { blockers: null, skipped: 'not coding work' });
+
+  const missed = await scoreTrial(p.root, p.cfg, t, DEV_TRIAL(t, 'auditor'), { folder: trialFolder(p, t), result: 'No findings.', env });
+  assert.equal(missed.read, 'reply', 'with no gaps file written the final reply is read');
+  assert.equal(missed.found, false);
+  assert.equal(missed.passed, false);
+  assert.match(missed.reason, /read the reply/);
+});
+
+// A fullstack project whose merged change holds a screen with a labelled image. Returns
+// { root, cfg, red, head }.
+let screens = null;
+function screenProject() {
+  if (screens) return screens;
+  const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'slicekit-bench-screen-')));
+  cleanup.push(base);
+  const root = path.join(base, 'repo');
+  fs.mkdirSync(root);
+  execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: root });
+  git(root, ['config', 'user.name', 'Slicekit Test']);
+  git(root, ['config', 'user.email', 'test@example.com']);
+  git(root, ['config', 'commit.gpgsign', 'false']);
+  const init = runCli(['init', '--shape', 'fullstack', '--name', 'demo'], { cwd: root });
+  assert.equal(init.code, 0, init.stderr);
+  commit(root, 'chore: init');
+  write(root, SLICE_FILE, SLICE_TEXT);
+  write(root, TEST_FILE, GREET_TEST);
+  const red = commit(root, 'test: greet');
+  write(root, 'src/greet.js', GREET);
+  write(root, 'src/Avatar.jsx', "export function Avatar({ url }) {\n  return <img src={url} alt=\"the user's photo\" />;\n}\n");
+  const head = commit(root, 'feat: greet with an avatar');
+  screens = { root, cfg: loadConfig(root), red, head };
+  return screens;
+}
+
+test('a designer trial finds the planted break only when a finding names the screen and the broken rule', async () => {
+  const p = screenProject();
+  assert.equal(p.cfg.shape, 'fullstack');
+  const id = 'P1-S-01-designer-planted';
+  const planted = plantDefect(mergedChange(p.root, p.red, p.head), seedOf(id), { kinds: DESIGN_BREAKS, accept: isScreen });
+  assert.ok(planted, 'the merged change has a screen with a label');
+  const t = task(p, 'designer', { id, defect: planted.defect, seed: seedOf(id) });
+  const { file, line } = planted.defect;
+  assert.equal(file, 'src/Avatar.jsx');
+  const folder = trialFolder(p, t);
+  const { env } = standIn(APPROVE(p));
+
+  const hit = verdict(p.head, 'CHANGES', [['H-1', `${file}:${line}`, 'the image has no alt text', 'a screen reader announces nothing', 'read the screen']]);
+  const found = await scoreTrial(p.root, p.cfg, t, DEV_TRIAL(t, 'designer'), { folder, result: hit, env });
+  assert.equal(found.rule, 'alt');
+  assert.equal(found.found, true);
+  assert.equal(found.passed, true, found.reason);
+  assert.deepEqual(found.reviews, { blockers: null, skipped: 'not coding work' });
+
+  // A reply that names the file but no broken rule does not find the break.
+  const onlyFile = await scoreTrial(p.root, p.cfg, t, DEV_TRIAL(t, 'designer'), { folder, result: `I read ${file}; it breaks no rule.`, env });
+  assert.equal(onlyFile.found, false);
+  assert.equal(onlyFile.passed, false);
+
+  const wrongRule = verdict(p.head, 'CHANGES', [['H-1', `${file}:${line}`, 'the image is too wide', 'it overflows on a phone', 'read the screen']]);
+  const missed = await scoreTrial(p.root, p.cfg, t, DEV_TRIAL(t, 'designer'), { folder, result: wrongRule, env });
+  assert.equal(missed.found, false);
+  assert.equal(missed.falseAlarms, 1);
+  assert.equal(missed.passed, false);
 });
