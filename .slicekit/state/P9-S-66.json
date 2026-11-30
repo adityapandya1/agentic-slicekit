@@ -1,11 +1,11 @@
 {
   "slice": "P9/S-66",
-  "state": "in-review",
+  "state": "draft-pr",
   "branch": null,
   "pr": {
     "number": 244,
     "url": "https://github.com/adityapandya1/agentic-slicekit/pull/244",
-    "headSha": "2b04f36366d280bc96256a8567febc3ebf66195a"
+    "headSha": "bddc89a0065044b45e5ce4941747129d2b6a4474"
   },
   "redCommit": "4e11a30ebad63b84d6ce3775e7e6e86504fb8e1a",
   "frozenTests": [
@@ -137,6 +137,22 @@
           "path": ".slicekit/reviews/P9-S-66-r1.md",
           "blockers": 0,
           "independent": false
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "draft-pr",
+      "at": "2026-11-30T08:28:09.375Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 244,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/244",
+          "headSha": "bddc89a0065044b45e5ce4941747129d2b6a4474",
+          "title": "[P9/S-66] Runner"
         }
       }
     }
