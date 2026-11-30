@@ -197,6 +197,8 @@ export function parseRun(r, given) {
     exitCode: r.code,
     isError: isError || r.timedOut === true,
     timedOut: r.timedOut === true,
+    // The agent's final text, which the scorer reads (P9/S-67); the run file does not keep it.
+    result: typeof json?.result === 'string' ? json.result : null,
     error: r.timedOut
       ? `killed after the timeout of ${Math.round((r.timeoutMs ?? 0) / 60000)} minutes`
       : isError

@@ -5,8 +5,10 @@
 // answer. The run file <docsRoot>/benchmark/runs/<time>.json records each trial and the trials left
 // unrun by the cap or by a timed-out trial, whose costUsd is null:
 //   { claudeVersion, startedAt, cap, trialsPerModel, models: [{ given, model }], probes, spentUsd,
-//     trials: [{ task, agent, model, given, trial, durationMs, tokens, costUsd, turns, exitCode, isError, timedOut, error }],
+//     trials: [{ task, agent, model, given, trial, durationMs, tokens, costUsd, turns, exitCode, isError, timedOut, error, score }],
 //     notRun: [{ task, agent, model, trial }] }
+// P9/S-67 (REQ-6.4): each trial's score, from src/bench/score.js, is written into its record before
+// its folder is removed.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -36,14 +38,15 @@ export function readConfirmed(root, cfg) {
   return tasks;
 }
 
-// Every file under dir, as { <path with />: <text> }.
-function readTree(dir) {
+// Every file under dir, as { <path with />: <text> }; `.git` and `node_modules` are left out.
+export function readTree(dir) {
   const out = {};
   const walk = (d) => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       const full = path.join(d, e.name);
-      if (e.isDirectory()) walk(full);
-      else out[path.relative(dir, full).split(path.sep).join('/')] = fs.readFileSync(full, 'utf8');
+      if (e.isDirectory()) {
+        if (e.name !== '.git' && e.name !== 'node_modules') walk(full);
+      } else out[path.relative(dir, full).split(path.sep).join('/')] = fs.readFileSync(full, 'utf8');
     }
   };
   if (fs.existsSync(dir)) walk(dir);
@@ -53,27 +56,35 @@ function readTree(dir) {
 // The files a trial of the task gets. A developer or fixer task gets the files at its commit (the
 // pack's `before` folder); a reviewer, auditor, ops or designer task gets those with the change it
 // judges laid over them, the defect planted again from the recorded seed.
+// The files at the task's commit (the pack's `before` folder).
+export function commitFiles(root, task) {
+  if (task.pack) return readTree(path.join(KIT, ...String(task.pack).split('/'), 'before'));
+  if (!task.at) throw new BenchError(`task ${task.id}: no commit to copy the files from`);
+  const names = Object.keys(treeAt(root, task.at));
+  const texts = readBlobs(root, names.map((rel) => `${task.at}:${rel}`));
+  const files = {};
+  names.forEach((rel, i) => {
+    if (texts[i] !== null) files[rel] = texts[i];
+  });
+  return files;
+}
+
+// The hidden reference answer: the pack's `reference` folder, or the merged change.
+export function referenceFiles(root, task) {
+  if (task.pack) return readTree(path.join(KIT, ...String(task.pack).split('/'), 'reference'));
+  return task.reference?.head && task.at ? mergedChange(root, task.at, task.reference.head) : {};
+}
+
+// A test-writing task (a developer task of kind `tests`) writes the frozen tests' files itself.
+export const writesTests = (task) => task.agent === 'developer' && task.kind === 'tests';
+
 export function taskFiles(root, task) {
-  let files;
-  let reference;
-  if (task.pack) {
-    const dir = path.join(KIT, ...String(task.pack).split('/'));
-    files = readTree(path.join(dir, 'before'));
-    reference = () => readTree(path.join(dir, 'reference'));
-  } else {
-    if (!task.at) throw new BenchError(`task ${task.id}: no commit to copy the files from`);
-    const names = Object.keys(treeAt(root, task.at));
-    const texts = readBlobs(root, names.map((rel) => `${task.at}:${rel}`));
-    files = {};
-    names.forEach((rel, i) => {
-      if (texts[i] !== null) files[rel] = texts[i];
-    });
-    reference = () => (task.reference?.head ? mergedChange(root, task.at, task.reference.head) : {});
-  }
+  const files = commitFiles(root, task);
+  if (writesTests(task)) for (const t of task.tests ?? []) delete files[t.file];
   const judged = ['reviewer', 'auditor', 'ops', 'designer'].includes(task.agent);
   // The answer stays out: the task's commit (the pack's `before`) is from before the merged change.
   if (!judged) return files;
-  const ref = reference();
+  const ref = referenceFiles(root, task);
   let change = ref;
   if (task.defect) {
     const opts = task.agent === 'designer' ? { kinds: DESIGN_BREAKS, accept: isScreen } : {};
@@ -85,7 +96,10 @@ export function taskFiles(root, task) {
 
 // A trial folder holds no `.git` and no `.claude/`: the project's settings, hooks, agents and
 // commands would otherwise run in the trial.
-const SAFE = (rel) => rel !== '' && !rel.split('/').includes('..') && !path.isAbsolute(rel) && !/^[A-Za-z]:/.test(rel) && !['.git', '.claude'].includes(rel.split('/')[0].toLowerCase());
+export const SAFE = (rel) => rel !== '' && !rel.split('/').includes('..') && !path.isAbsolute(rel) && !/^[A-Za-z]:/.test(rel) && !['.git', '.claude'].includes(rel.split('/')[0].toLowerCase());
+
+// The files a trial folder made from files holds.
+export const folderFiles = (files) => Object.fromEntries(Object.entries(files).filter(([rel]) => SAFE(rel)));
 
 export function makeTrialFolder(files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slicekit-trial-'));
@@ -105,7 +119,10 @@ function agentBrief(root, cfg, agent) {
 }
 
 const WORK = {
-  developer: (t) => `Write the code that makes these tests pass, changing no test:\n${(t.tests ?? []).map((x) => `- ${x.file}${x.name ? ` » ${x.name}` : ''}`).join('\n')}`,
+  developer: (t) =>
+    writesTests(t)
+      ? `Write these tests of the slice's evaluation set, each failing until the slice's code exists and writing no code:\n${(t.tests ?? []).map((x) => `- ${x.file}${x.name ? ` » ${x.name}` : ''}`).join('\n')}`
+      : `Write the code that makes these tests pass, changing no test:\n${(t.tests ?? []).map((x) => `- ${x.file}${x.name ? ` » ${x.name}` : ''}`).join('\n')}`,
   fixer: (t) => `Fix the blocker the verdict ${t.verdict?.path ?? ''} names, changing no frozen test.`,
   reviewer: () => 'Review the change in this folder. Report each defect with its file and line, or say there is none.',
   auditor: () => 'Audit the change in this folder against its slice file. Report each finding with its file and line, or say there is none.',

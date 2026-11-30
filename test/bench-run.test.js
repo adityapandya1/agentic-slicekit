@@ -534,3 +534,24 @@ test('a trial folder holds no .claude entry', () => {
   assert.ok(trials[0].files.includes('.slicekit/config.json'), 'the trial folder holds the project files');
   assert.ok(!trials[0].files.some((f) => f.split('/')[0].toLowerCase() === '.claude'), trials[0].files.join(', '));
 });
+
+// P9/S-67 (REQ-6.4): each trial's record in the run file holds its score, written before the
+// trial's folder is removed.
+test('a run with the stand-in writes a score into each trial of the run file', () => {
+  const p = project({ bench: { cap: 100, trials: 2 } });
+  const r = bench(p, ['--models', 'sonnet', '--yes']);
+  assert.equal(r.code, 0, said(r));
+  const record = onlyRunFile(p.root);
+  assert.equal(record.trials.length, 2);
+  for (const t of record.trials) {
+    assert.equal(typeof t.score?.passed, 'boolean', JSON.stringify(t));
+    assert.equal(t.score.durationMs, t.durationMs);
+    assert.equal(t.score.tokens, t.tokens);
+    assert.equal(t.score.costUsd, t.costUsd);
+    assert.equal(t.score.turns, t.turns);
+    // The stand-in writes no code, so the developer trial fails and says why.
+    assert.equal(t.score.passed, false);
+    assert.equal(typeof t.score.reason, 'string');
+    assert.equal(t.result, undefined, 'the agent text is not kept in the run file');
+  }
+});
