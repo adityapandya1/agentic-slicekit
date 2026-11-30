@@ -1,7 +1,7 @@
 ---
 name: slicekit-writing
 description: Writing rules for every document, verdict, report and pull request body the kit produces.
-slicekit-managed: v0.8.3
+slicekit-managed: v0.8.4
 ---
 # Writing rules
 
