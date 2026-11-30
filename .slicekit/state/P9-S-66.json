@@ -1,0 +1,95 @@
+{
+  "slice": "P9/S-66",
+  "state": "tests-red",
+  "branch": null,
+  "pr": null,
+  "redCommit": "4e11a30ebad63b84d6ce3775e7e6e86504fb8e1a",
+  "frozenTests": [
+    {
+      "file": "test/bench-run.test.js",
+      "name": "a trial runs in a folder with no git entry and records the full model id and the Claude Code version"
+    },
+    {
+      "file": "test/bench-run.test.js",
+      "name": "each task runs three times per model when no count is set"
+    },
+    {
+      "file": "test/bench-run.test.js",
+      "name": "with no cap set a run is refused naming the setting"
+    },
+    {
+      "file": "test/bench-run.test.js",
+      "name": "a run prints its estimate and starts no trial until the person goes on"
+    },
+    {
+      "file": "test/bench-run.test.js",
+      "name": "a run stops at the cap and lists the trials not run"
+    },
+    {
+      "file": "test/bench-run.test.js",
+      "name": "no file the run wrote holds the API key"
+    },
+    {
+      "file": "test/bench-run.test.js",
+      "name": "a model Claude Code cannot run is refused and named"
+    },
+    {
+      "file": "test/bench-run.test.js",
+      "name": "a run writes only its run file and changes no agent file or models entry"
+    }
+  ],
+  "unfrozen": [],
+  "verdicts": [],
+  "ci": null,
+  "mergedAt": null,
+  "handoff": null,
+  "history": [
+    {
+      "from": "todo",
+      "to": "tests-red",
+      "at": "2026-11-30T07:57:07.045Z",
+      "by": "cli",
+      "evidence": {
+        "commit": "4e11a30ebad63b84d6ce3775e7e6e86504fb8e1a",
+        "testExit": 1,
+        "tests": [
+          "test/bench-run.test.js"
+        ],
+        "frozen": [
+          {
+            "file": "test/bench-run.test.js",
+            "name": "a trial runs in a folder with no git entry and records the full model id and the Claude Code version"
+          },
+          {
+            "file": "test/bench-run.test.js",
+            "name": "each task runs three times per model when no count is set"
+          },
+          {
+            "file": "test/bench-run.test.js",
+            "name": "with no cap set a run is refused naming the setting"
+          },
+          {
+            "file": "test/bench-run.test.js",
+            "name": "a run prints its estimate and starts no trial until the person goes on"
+          },
+          {
+            "file": "test/bench-run.test.js",
+            "name": "a run stops at the cap and lists the trials not run"
+          },
+          {
+            "file": "test/bench-run.test.js",
+            "name": "no file the run wrote holds the API key"
+          },
+          {
+            "file": "test/bench-run.test.js",
+            "name": "a model Claude Code cannot run is refused and named"
+          },
+          {
+            "file": "test/bench-run.test.js",
+            "name": "a run writes only its run file and changes no agent file or models entry"
+          }
+        ]
+      }
+    }
+  ]
+}
