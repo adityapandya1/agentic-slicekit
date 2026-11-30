@@ -1,8 +1,12 @@
 {
   "slice": "P9/S-66",
-  "state": "building",
+  "state": "draft-pr",
   "branch": null,
-  "pr": null,
+  "pr": {
+    "number": 244,
+    "url": "https://github.com/adityapandya1/agentic-slicekit/pull/244",
+    "headSha": "2b04f36366d280bc96256a8567febc3ebf66195a"
+  },
   "redCommit": "4e11a30ebad63b84d6ce3775e7e6e86504fb8e1a",
   "frozenTests": [
     {
@@ -97,6 +101,22 @@
       "at": "2026-11-30T07:57:07.534Z",
       "by": "cli",
       "evidence": {}
+    },
+    {
+      "from": "building",
+      "to": "draft-pr",
+      "at": "2026-11-30T08:08:08.363Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 244,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/244",
+          "headSha": "2b04f36366d280bc96256a8567febc3ebf66195a",
+          "title": "[P9/S-66] Runner"
+        }
+      }
     }
   ]
 }
