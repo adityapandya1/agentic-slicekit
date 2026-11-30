@@ -1,0 +1,95 @@
+{
+  "slice": "P9/S-67",
+  "state": "tests-red",
+  "branch": null,
+  "pr": null,
+  "redCommit": "22c77fbeec436973108010e65b822e9c421a0974",
+  "frozenTests": [
+    {
+      "file": "test/bench-score.test.js",
+      "name": "a trial records time tokens cost turns and the reviews needed"
+    },
+    {
+      "file": "test/bench-score.test.js",
+      "name": "a developer trial whose result passes the frozen tests passes"
+    },
+    {
+      "file": "test/bench-score.test.js",
+      "name": "a developer trial that edits a frozen test fails and names the test"
+    },
+    {
+      "file": "test/bench-score.test.js",
+      "name": "a test-writing trial whose tests pass at the red commit fails"
+    },
+    {
+      "file": "test/bench-score.test.js",
+      "name": "a reviewer finding on a task with none planted counts as a false alarm"
+    },
+    {
+      "file": "test/bench-score.test.js",
+      "name": "a fixer trial that changes a file outside the finding fails"
+    },
+    {
+      "file": "test/bench-score.test.js",
+      "name": "an ops trial that names the planted defect's slice and file passes"
+    },
+    {
+      "file": "test/bench-score.test.js",
+      "name": "a designer trial outside a fullstack project is refused"
+    }
+  ],
+  "unfrozen": [],
+  "verdicts": [],
+  "ci": null,
+  "mergedAt": null,
+  "handoff": null,
+  "history": [
+    {
+      "from": "todo",
+      "to": "tests-red",
+      "at": "2026-11-30T13:20:19.954Z",
+      "by": "cli",
+      "evidence": {
+        "commit": "22c77fbeec436973108010e65b822e9c421a0974",
+        "testExit": 1,
+        "tests": [
+          "test/bench-score.test.js"
+        ],
+        "frozen": [
+          {
+            "file": "test/bench-score.test.js",
+            "name": "a trial records time tokens cost turns and the reviews needed"
+          },
+          {
+            "file": "test/bench-score.test.js",
+            "name": "a developer trial whose result passes the frozen tests passes"
+          },
+          {
+            "file": "test/bench-score.test.js",
+            "name": "a developer trial that edits a frozen test fails and names the test"
+          },
+          {
+            "file": "test/bench-score.test.js",
+            "name": "a test-writing trial whose tests pass at the red commit fails"
+          },
+          {
+            "file": "test/bench-score.test.js",
+            "name": "a reviewer finding on a task with none planted counts as a false alarm"
+          },
+          {
+            "file": "test/bench-score.test.js",
+            "name": "a fixer trial that changes a file outside the finding fails"
+          },
+          {
+            "file": "test/bench-score.test.js",
+            "name": "an ops trial that names the planted defect's slice and file passes"
+          },
+          {
+            "file": "test/bench-score.test.js",
+            "name": "a designer trial outside a fullstack project is refused"
+          }
+        ]
+      }
+    }
+  ]
+}
