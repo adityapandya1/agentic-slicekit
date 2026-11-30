@@ -719,9 +719,9 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
 
   <section id="commands-bench" class="cmd" data-page="commands/bench.md">
     <header><h4><code>slicekit bench</code></h4></header>
-    <p class="sum">Picks the tasks a model benchmark runs each agent's model on.</p>
+    <p class="sum">Picks the tasks a model benchmark runs each agent's model on, and runs them.</p>
     <h5 id="commands-bench--usage">Usage</h5>
-    <pre class="syn"><span class="l">slicekit bench pick [--confirm]</span></pre>
+    <pre class="syn"><span class="l">slicekit bench pick [--confirm]</span><span class="l">slicekit bench run --models &lt;id,…&gt; [--yes]</span></pre>
     <h5 id="commands-bench--pick">pick</h5>
     <p><code>slicekit bench pick</code> suggests tasks from the merged slices that have frozen tests and prints one per line as <code>&lt;task id&gt; &lt;agent&gt; &lt;slice&gt; &lt;lane&gt;</code>. The lane is <code>code</code> or <code>quick</code>. A slice with no frozen tests, or whose red commit or merged head the repository does not hold, is never suggested. The list covers each agent the project has (the files under <code>.claude/agents/</code>) and both lanes when both have merged slices.</p>
     <p>A task holds the slice file, the files at the slice's red commit and its frozen tests. The merged change, each file the slice changed between its red commit and the head its pull request merged, is kept apart as the hidden reference answer; no task's files hold it.</p>
@@ -737,11 +737,39 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
     <p>The planted defect is one of <code>off-by-one</code> (a boundary off by one), <code>negated-condition</code>, <code>removed-check</code> and <code>swallowed-error</code>. The seed is a hash of the task ID, so the same project gets the same defects on every run. When two or more of the reviewer's tasks, or of the auditor's, have a place for a defect, the last of them has none planted, to count false alarms; a change with no place for one, such as a quick-lane document, has none either.</p>
     <p><code>slicekit bench pick</code> writes nothing. A person reads the list first; <code>slicekit bench pick --confirm</code> then writes it to <code>&lt;docsRoot&gt;/benchmark/tasks.json</code>, which the runner reads. That file names each task's commit, frozen tests, reference files and planted defect; the runner reads the files with git.</p>
     <p>A project with no merged slice with frozen tests gets the built-in pack under <code>templates/bench/pack/</code> instead, made from <code>examples/backend</code>: for each of its slices, the slice file, the files before its code and its tests, and the reference answer. The pack has no fixer or designer task, and its auditor task has none planted.</p>
+    <h5 id="commands-bench--run">run</h5>
+    <p><code>slicekit bench run --models &lt;id,…&gt;</code> runs each task of <code>&lt;docsRoot&gt;/benchmark/tasks.json</code> with each model named, for the task's agent. <code>--models</code> takes model IDs or aliases Claude Code accepts, separated by commas, such as <code>sonnet,opus</code> or <code>claude-sonnet-4-5-20250929</code>. Each task runs with each model <code>bench.trials</code> times, set in <code>.slicekit/config.json</code>; with none set, 3 times.</p>
+    <p>A trial is one headless Claude Code run, <code>claude -p --model &lt;id&gt; --output-format json</code>, given the agent's brief and the task on its input. It runs in a new folder under the system's temporary folder that holds a copy of the task's files and no <code>.git</code>, so it has no history and no remote: the merged answer cannot be read and the trial cannot push. It holds no <code>.claude/</code> folder either, so none of the project's settings, hooks, agents or commands runs in a trial. A developer or fixer task's folder holds the files at the task's commit, from before the merged change; a reviewer, auditor or ops task's folder holds those with the change it judges laid over them. The environment variable <code>SLICEKIT_CLAUDE</code> names a program to run in place of <code>claude</code>.</p>
+    <p>A trial runs with <code>--permission-mode acceptEdits</code> and an <code>--allowedTools</code> list set by its agent. It never runs with <code>--dangerously-skip-permissions</code> or <code>bypassPermissions</code>.</p>
+    <div class="tw"><table class="cols-2">
+      <thead><tr><th>Agent</th><th>Allowed tools</th></tr></thead>
+      <tbody>
+        <tr><td>reviewer, auditor, ops, designer</td><td><code>Read</code>, <code>Grep</code>, <code>Glob</code></td></tr>
+        <tr><td>developer, fixer</td><td><code>Read</code>, <code>Grep</code>, <code>Glob</code>, <code>Edit</code>, <code>Write</code>, and <code>Bash(&lt;commands.test&gt;:*)</code>: Bash only for the project's own test command from <code>commands.test</code> in <code>.slicekit/config.json</code>; with none set, no Bash</td></tr>
+      </tbody>
+    </table></div>
+    <p>The model check runs with no tools. On Windows, where <code>claude</code> is a <code>.cmd</code> run through <code>cmd.exe</code>, a run whose <code>commands.test</code> holds a double quote or a percent sign is refused before any trial.</p>
+    <p>What it may spend:</p>
+    <div class="tw"><table class="cols-2">
+      <thead><tr><th>Setting or flag</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>bench.cap</code></td><td>the spending cap in US dollars. With none set the run is refused, naming the setting, and nothing is spent.</td></tr>
+        <tr><td>no <code>--yes</code></td><td>the run prints how many trials it plans, an estimate of their cost and the cap, and starts no trial. The estimate is the mean cost of a trial of the same agent in the earlier run files, leaving out each trial killed at <code>bench.timeout</code>; with none, it says it has no estimate.</td></tr>
+        <tr><td><code>--yes</code></td><td>the person has read the estimate, and the run starts. Once its spend reaches the cap it starts no further trial.</td></tr>
+        <tr><td><code>bench.timeout</code></td><td>the minutes each trial and each model-check run may take, a whole number from 1 to 240; with none set, 30. A run past it is killed, with every process it started, and recorded as a failed trial with <code>timedOut: true</code> and <code>costUsd: null</code>, since a killed run prints no cost. The run then starts no further trial, lists every remaining trial under <code>notRun</code>, and prints that it stopped because the trial timed out and its cost is unknown.</td></tr>
+      </tbody>
+    </table></div>
+    <p>With <code>--yes</code> the run first reads <code>claude --version</code> and checks each model with one short run in an empty folder. A model Claude Code cannot run is refused and named before any trial; the check runs count towards the spend. Each trial's time, tokens, cost, turns and exit status come from the run's JSON. A trial whose run exits with an error, or is killed at <code>bench.timeout</code>, is recorded as failed with its exit status and is not run again.</p>
+    <p>The run file, <code>&lt;docsRoot&gt;/benchmark/runs/&lt;start time&gt;.json</code>, records the output of <code>claude --version</code>, the cap, each model as given with the full model ID it ran on, each trial with that full ID, and under <code>notRun</code> each trial left unrun by the cap or by a timed-out trial. No alias is recorded alone. The run writes the file again after each trial, so the spend of the trials already run is on disk if the run stops. The run passes no key on the command line, writes the value of <code>ANTHROPIC_API_KEY</code> to no file, and changes no agent file and no <code>models</code> entry: a person sets the models in a pull request, with <code>slicekit models apply</code>.</p>
+    <p>On a person's machine a trial uses Claude Code's own login, so the run takes <code>ANTHROPIC_API_KEY</code> out of the trial's environment. With <code>CI</code> set it leaves the key in, since in CI the key is how Claude Code logs in.</p>
     <h5 id="commands-bench--what-it-reads-and-writes">What it reads and writes</h5>
-    <p>Reads the config, the slice files, the state files under <code>.slicekit/state/</code>, the verdict files and git. With <code>--confirm</code> it writes <code>&lt;docsRoot&gt;/benchmark/tasks.json</code> and no other file. It commits nothing.</p>
+    <p><code>pick</code> reads the config, the slice files, the state files under <code>.slicekit/state/</code>, the verdict files and git. With <code>--confirm</code> it writes <code>&lt;docsRoot&gt;/benchmark/tasks.json</code> and no other file.</p>
+    <p><code>run</code> reads the config, <code>&lt;docsRoot&gt;/benchmark/tasks.json</code>, the earlier run files, the agent files under <code>.claude/agents/</code> and git. It writes its run file under <code>&lt;docsRoot&gt;/benchmark/runs/</code> and its trial folders under the system's temporary folder, and no other file. It removes each trial folder once the run file is written, and each model-check folder after its check. The run file is committed, so it holds no local absolute path: a path inside the project, the home folder or the temporary folder is written as <code>&lt;project&gt;</code>, <code>~</code> or <code>&lt;tmp&gt;</code>.</p>
+    <p>Neither commits anything.</p>
     <h5 id="commands-bench--exit-codes">Exit codes</h5>
     <ul class="exits">
-      <li><b>0</b><span>the list is printed, and with <code>--confirm</code> written</span></li>
+      <li><b>0</b><span><code>pick</code>: the list is printed, and with <code>--confirm</code> written. <code>run</code>: the estimate is printed, or with <code>--yes</code> the run file is written</span></li>
+      <li><b>1</b><span><code>run</code> refused: no <code>bench.cap</code>, no confirmed task, Claude Code not found, a model Claude Code cannot run, or on Windows a <code>commands.test</code> that <code>cmd.exe</code> would change</span></li>
       <li><b>2</b><span>bad usage or a config problem</span></li>
     </ul>
     <h5 id="commands-bench--example">Example</h5>
@@ -751,7 +779,12 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
 <span class="o">P1-S-01-auditor auditor P1/S-01 code</span>
 <span class="o">P1-S-01-ops ops P1/S-01 code</span>
 <span class="o">4 tasks from the built-in pack (templates/bench/pack/, made from examples/backend): the project has no merged slice with frozen tests</span>
-<span class="o">nothing written; once a person has read the list, slicekit bench pick --confirm writes it to docs/benchmark/tasks.json</span></pre>
+<span class="o">nothing written; once a person has read the list, slicekit bench pick --confirm writes it to docs/benchmark/tasks.json</span>
+<span class="p">$ </span>npx slicekit bench run --models sonnet
+<span class="o">3 trials: 1 tasks x 1 models x 3</span>
+<span class="o">estimate: $1.50, from 6 earlier trials of the same agents</span>
+<span class="o">cap: $20.00 (bench.cap)</span>
+<span class="o">no trial started; once you have read the estimate, run it again with --yes to go on</span></pre>
     <p class="back"><a href="#toc">Back to the guide</a></p>
   </section>
 

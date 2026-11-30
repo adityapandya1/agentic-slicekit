@@ -2,25 +2,40 @@
 // merged slices that have frozen tests, one per line as `<task id> <agent> <slice> <lane>`, or the
 // built-in pack when the project has no such slice. It writes nothing; with --confirm, a person has
 // read the list, and it is written to <docsRoot>/benchmark/tasks.json, which the runner reads.
+//
+// `slicekit bench run --models <id,…> [--yes]` (REQ-6.3, REQ-6.5, D-112, D-114, D-125): runs each
+// confirmed task with each model, bench.trials times. Refused with no bench.cap; prints the estimate
+// and the cap and starts nothing without --yes; refuses a model Claude Code cannot run before any
+// trial; stops at the cap, listing the trials not run in the run file.
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { ConfigError, loadConfig } from '../config.js';
 import { writeText } from '../fs.js';
 import { packTasks, PACK_PATH } from '../bench/pack.js';
 import { projectAgents, suggestTasks, taskRecord } from '../bench/tasks.js';
+import { capOf, estimate, NO_CAP, timeoutOf, trialsOf, usd } from '../bench/cap.js';
+import { claudeVersion, MODEL_ID, probeModel, runTrial, shellUnsafe, trialPermissionArgs } from '../bench/claude.js';
+import { BenchError, makeTrialFolder, removeFolders, planTrials, readConfirmed, runFileName, taskFiles, trialPrompt, writeRunFile } from '../bench/run.js';
 
-const USAGE = 'bench pick [--confirm]';
+const USAGE = 'bench pick [--confirm] | bench run --models <id,…> [--yes]';
 
 async function run(args, io) {
   let values;
   let positionals;
   try {
-    ({ values, positionals } = parseArgs({ args, options: { confirm: { type: 'boolean' } }, allowPositionals: true }));
+    ({ values, positionals } = parseArgs({
+      args,
+      options: { confirm: { type: 'boolean' }, models: { type: 'string' }, yes: { type: 'boolean' } },
+      allowPositionals: true,
+    }));
   } catch (e) {
     io.stderr(`slicekit: ${e.message}\nusage: slicekit ${USAGE}\n`);
     return 2;
   }
-  if (positionals.length !== 1 || positionals[0] !== 'pick') {
+  const sub = positionals.length === 1 ? positionals[0] : null;
+  const wrong =
+    (sub === 'pick' && (values.models !== undefined || values.yes)) || (sub === 'run' && values.confirm) || !['pick', 'run'].includes(sub);
+  if (wrong) {
     io.stderr(`usage: slicekit ${USAGE}\n`);
     return 2;
   }
@@ -33,7 +48,10 @@ async function run(args, io) {
     io.stderr(`slicekit: ${e.message}\n`);
     return 2;
   }
+  return sub === 'pick' ? pick(root, cfg, values, io) : benchRun(root, cfg, values, io);
+}
 
+function pick(root, cfg, values, io) {
   let tasks = suggestTasks(root, cfg);
   let from;
   if (tasks.length === 0) {
@@ -57,4 +75,141 @@ async function run(args, io) {
   return 0;
 }
 
-export const benchCommand = { run, usage: USAGE, subcommands: ['pick'] };
+async function benchRun(root, cfg, values, io) {
+  const env = process.env;
+  const key = Object.entries(env).find(([k]) => k.toUpperCase() === 'ANTHROPIC_API_KEY')?.[1];
+  const secrets = key ? [key] : [];
+
+  const given = (values.models ?? '').split(',').map((m) => m.trim()).filter(Boolean);
+  if (given.length === 0) {
+    io.stderr(`slicekit: --models is required: the model IDs or aliases to run, separated by commas\nusage: slicekit ${USAGE}\n`);
+    return 2;
+  }
+  const bad = given.filter((m) => !MODEL_ID.test(m));
+  if (bad.length > 0) {
+    io.stderr(`slicekit: not a model ID: ${bad.join(', ')}\n`);
+    return 2;
+  }
+  const cap = capOf(cfg);
+  if (cap === null) {
+    io.stderr(`slicekit: ${NO_CAP}\n`);
+    return 1;
+  }
+  let tasks;
+  try {
+    tasks = readConfirmed(root, cfg);
+  } catch (e) {
+    if (!(e instanceof BenchError)) throw e;
+    io.stderr(`slicekit: ${e.message}\n`);
+    return 1;
+  }
+  const n = trialsOf(cfg);
+  const planned = planTrials(tasks, given, n);
+  const est = estimate(root, cfg, planned);
+  io.stdout(`${planned.length} trials: ${tasks.length} tasks x ${given.length} models x ${n}\n`);
+  if (est.total === null) io.stdout(`estimate: none; no earlier run file has a trial of ${est.missing.join(', ')}\n`);
+  else {
+    const part = est.missing.length > 0 ? `; none for ${est.missing.join(', ')}, which no earlier run has` : '';
+    io.stdout(`estimate: ${usd(est.total)}, from ${est.from} earlier trials of the same agents${part}\n`);
+  }
+  io.stdout(`cap: ${usd(cap)} (bench.cap)\n`);
+  if (!values.yes) {
+    io.stdout('no trial started; once you have read the estimate, run it again with --yes to go on\n');
+    return 0;
+  }
+
+  // Review r1, H-1: each agent's permission mode and tools. On Windows the .cmd runs through cmd.exe,
+  // which would change a test command holding a double quote or a percent sign.
+  const permissions = new Map(tasks.map((t) => [t.agent, trialPermissionArgs(t.agent, cfg.commands?.test)]));
+  const unsafe = shellUnsafe([...permissions.values()].flat(), env);
+  if (unsafe !== null) {
+    io.stderr(`slicekit: the trial tool rule ${unsafe} cannot be passed through cmd.exe: commands.test holds a double quote or a percent sign\n`);
+    return 1;
+  }
+  // Review r1, H-2: every run is killed past bench.timeout minutes.
+  const minutes = timeoutOf(cfg);
+  const timeoutMs = minutes * 60 * 1000;
+
+  const version = await claudeVersion(env, { timeoutMs });
+  if (version === null) {
+    io.stderr('slicekit: Claude Code did not answer claude --version; install it and log in, or set SLICEKIT_CLAUDE to the program to run\n');
+    return 1;
+  }
+  let spent = 0;
+  const probes = [];
+  const resolved = new Map();
+  const refused = [];
+  for (const m of given) {
+    const p = await probeModel(m, env, { timeoutMs });
+    spent += p.costUsd;
+    probes.push({ given: m, model: p.model, costUsd: p.costUsd, ok: p.ok });
+    if (p.ok) resolved.set(m, p.model);
+    else refused.push({ model: m, error: p.error });
+  }
+  if (refused.length > 0) {
+    for (const r of refused) io.stderr(`slicekit: Claude Code cannot run the model ${r.model}: ${r.error}\n`);
+    io.stderr(`slicekit: refused ${refused.map((r) => r.model).join(', ')}; no trial started (the check runs spent ${usd(spent)})\n`);
+    return 1;
+  }
+
+  const startedAt = new Date().toISOString();
+  const trials = [];
+  const notRun = [];
+  const folders = [];
+  const name = runFileName(root, cfg, startedAt);
+  const record = () => ({
+    claudeVersion: version,
+    startedAt,
+    cap,
+    trialsPerModel: n,
+    timeoutMinutes: minutes,
+    models: given.map((g) => ({ given: g, model: resolved.get(g) })),
+    probes,
+    spentUsd: Math.round(spent * 1e6) / 1e6,
+    trials,
+    notRun,
+  });
+  let file;
+  // Review r3, H-3: a trial killed at bench.timeout prints no JSON, so what it spent is unknown. The
+  // run starts no trial after it, and records its cost as null rather than 0.
+  let timedOut = null;
+  try {
+    for (const p of planned) {
+      const model = resolved.get(p.model);
+      if (timedOut !== null || spent >= cap) {
+        notRun.push({ task: p.task.id, agent: p.agent, model, trial: p.trial });
+        continue;
+      }
+      const folder = makeTrialFolder(taskFiles(root, p.task));
+      folders.push(folder);
+      const r = await runTrial({ model, cwd: folder, prompt: trialPrompt(root, cfg, p.task), env, permissions: permissions.get(p.agent), timeoutMs });
+      if (r.timedOut) {
+        r.costUsd = null;
+        timedOut = `${p.task.id} ${r.model ?? model} trial ${p.trial}`;
+      } else spent += r.costUsd;
+      trials.push({ task: p.task.id, agent: p.agent, model: r.model ?? model, given: p.model, trial: p.trial, ...omit(r, 'model') });
+      const how = r.timedOut ? `killed after ${minutes} minutes` : r.isError ? `failed, exit ${r.exitCode}` : 'ran';
+      const cost = r.costUsd === null ? 'cost unknown' : usd(r.costUsd);
+      io.stdout(`${p.task.id} ${r.model ?? model} trial ${p.trial}: ${how}, ${cost}, ${r.turns} turns\n`);
+      // Written after each trial, so the spend so far is on disk if the run stops.
+      file = writeRunFile(root, cfg, record(), { secrets, name });
+    }
+    file = writeRunFile(root, cfg, record(), { secrets, name });
+  } finally {
+    // The trial folders go once the run file is written, or when the run stops on an error.
+    removeFolders(folders);
+  }
+  if (timedOut !== null) {
+    io.stdout(`stopped because the trial ${timedOut} timed out after ${minutes} minutes and its cost is unknown: ${notRun.length} trials not run, listed in the run file\n`);
+  } else if (notRun.length > 0) io.stdout(`stopped at the cap ${usd(cap)}: ${notRun.length} trials not run, listed in the run file\n`);
+  const plus = timedOut !== null ? ' plus the unknown cost of the timed-out trial' : '';
+  io.stdout(`${trials.length} trials ran, ${usd(spent)} spent${plus}; wrote ${file}\n`);
+  return 0;
+}
+
+function omit(obj, key) {
+  const { [key]: _, ...rest } = obj;
+  return rest;
+}
+
+export const benchCommand = { run, usage: USAGE, subcommands: ['pick', 'run'] };

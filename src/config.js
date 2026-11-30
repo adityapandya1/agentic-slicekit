@@ -282,6 +282,7 @@ export function validateConfig(cfg) {
   errors.push(...agentsErrors(cfg.agents));
   errors.push(...releaseErrors(cfg.release));
   errors.push(...modelsErrors(cfg.models));
+  errors.push(...benchErrors(cfg.bench));
   return errors;
 }
 
@@ -301,6 +302,28 @@ function modelsErrors(models) {
     // The value is written as is into a front matter line, so it holds no space or line break.
     else if (typeof model !== 'string' || model === '' || /\s/.test(model)) errors.push(`models.${role}: must be a non-empty string with no spaces`);
   }
+  return errors;
+}
+
+// REQ-6.3, REQ-6.5, D-124, D-125: bench is optional. bench.cap is the spending cap of a benchmark
+// run in US dollars (with none, slicekit bench run is refused); bench.trials is how many times each
+// task runs with each model (absent reads as 3); bench.timeout is the minutes a trial or model-check
+// run may take before it is killed (absent reads as 30; review r1, H-2).
+const BENCH_KEYS = ['cap', 'trials', 'timeout'];
+function benchErrors(bench) {
+  if (bench === undefined) return [];
+  if (!isObject(bench)) return ['bench: must be an object'];
+  const errors = [];
+  if (bench.cap !== undefined && !(typeof bench.cap === 'number' && Number.isFinite(bench.cap) && bench.cap > 0)) {
+    errors.push('bench.cap: must be a number of US dollars above 0');
+  }
+  if (bench.trials !== undefined && !(Number.isInteger(bench.trials) && bench.trials >= 1 && bench.trials <= 100)) {
+    errors.push('bench.trials: must be a whole number from 1 to 100');
+  }
+  if (bench.timeout !== undefined && !(Number.isInteger(bench.timeout) && bench.timeout >= 1 && bench.timeout <= 240)) {
+    errors.push('bench.timeout: must be a whole number of minutes from 1 to 240');
+  }
+  for (const key of Object.keys(bench)) if (!BENCH_KEYS.includes(key)) errors.push(`bench.${key}: unknown key; use ${BENCH_KEYS.join(', ')}`);
   return errors;
 }
 

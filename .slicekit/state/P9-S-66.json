@@ -1,0 +1,276 @@
+{
+  "slice": "P9/S-66",
+  "state": "ready",
+  "branch": null,
+  "pr": {
+    "number": 244,
+    "url": "https://github.com/adityapandya1/agentic-slicekit/pull/244",
+    "headSha": "2d80aa9b0bdfb945fe738e43b5c69d7484ba4eff"
+  },
+  "redCommit": "4e11a30ebad63b84d6ce3775e7e6e86504fb8e1a",
+  "frozenTests": [
+    {
+      "file": "test/bench-run.test.js",
+      "name": "a trial runs in a folder with no git entry and records the full model id and the Claude Code version"
+    },
+    {
+      "file": "test/bench-run.test.js",
+      "name": "each task runs three times per model when no count is set"
+    },
+    {
+      "file": "test/bench-run.test.js",
+      "name": "with no cap set a run is refused naming the setting"
+    },
+    {
+      "file": "test/bench-run.test.js",
+      "name": "a run prints its estimate and starts no trial until the person goes on"
+    },
+    {
+      "file": "test/bench-run.test.js",
+      "name": "a run stops at the cap and lists the trials not run"
+    },
+    {
+      "file": "test/bench-run.test.js",
+      "name": "no file the run wrote holds the API key"
+    },
+    {
+      "file": "test/bench-run.test.js",
+      "name": "a model Claude Code cannot run is refused and named"
+    },
+    {
+      "file": "test/bench-run.test.js",
+      "name": "a run writes only its run file and changes no agent file or models entry"
+    }
+  ],
+  "unfrozen": [],
+  "verdicts": [
+    {
+      "round": 1,
+      "path": ".slicekit/reviews/P9-S-66-r1.md",
+      "blockers": 0,
+      "independent": false,
+      "headSha": "2b04f36366d280bc96256a8567febc3ebf66195a"
+    },
+    {
+      "round": 2,
+      "path": ".slicekit/reviews/P9-S-66-r2.md",
+      "blockers": 0,
+      "independent": false,
+      "headSha": "bddc89a0065044b45e5ce4941747129d2b6a4474"
+    },
+    {
+      "round": 3,
+      "path": ".slicekit/reviews/P9-S-66i-r3.md",
+      "blockers": 0,
+      "independent": true,
+      "headSha": "bddc89a0065044b45e5ce4941747129d2b6a4474"
+    },
+    {
+      "round": 4,
+      "path": ".slicekit/reviews/P9-S-66i-r4.md",
+      "blockers": 0,
+      "independent": true,
+      "headSha": "2d80aa9b0bdfb945fe738e43b5c69d7484ba4eff"
+    }
+  ],
+  "ci": {
+    "sha": "88e906417adb78b5f3247928d1cd23fc9f6bf0c9",
+    "status": "success",
+    "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/46414338310"
+  },
+  "mergedAt": null,
+  "handoff": null,
+  "history": [
+    {
+      "from": "todo",
+      "to": "tests-red",
+      "at": "2026-11-30T07:57:07.045Z",
+      "by": "cli",
+      "evidence": {
+        "commit": "4e11a30ebad63b84d6ce3775e7e6e86504fb8e1a",
+        "testExit": 1,
+        "tests": [
+          "test/bench-run.test.js"
+        ],
+        "frozen": [
+          {
+            "file": "test/bench-run.test.js",
+            "name": "a trial runs in a folder with no git entry and records the full model id and the Claude Code version"
+          },
+          {
+            "file": "test/bench-run.test.js",
+            "name": "each task runs three times per model when no count is set"
+          },
+          {
+            "file": "test/bench-run.test.js",
+            "name": "with no cap set a run is refused naming the setting"
+          },
+          {
+            "file": "test/bench-run.test.js",
+            "name": "a run prints its estimate and starts no trial until the person goes on"
+          },
+          {
+            "file": "test/bench-run.test.js",
+            "name": "a run stops at the cap and lists the trials not run"
+          },
+          {
+            "file": "test/bench-run.test.js",
+            "name": "no file the run wrote holds the API key"
+          },
+          {
+            "file": "test/bench-run.test.js",
+            "name": "a model Claude Code cannot run is refused and named"
+          },
+          {
+            "file": "test/bench-run.test.js",
+            "name": "a run writes only its run file and changes no agent file or models entry"
+          }
+        ]
+      }
+    },
+    {
+      "from": "tests-red",
+      "to": "building",
+      "at": "2026-11-30T07:57:07.534Z",
+      "by": "cli",
+      "evidence": {}
+    },
+    {
+      "from": "building",
+      "to": "draft-pr",
+      "at": "2026-11-30T08:08:08.363Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 244,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/244",
+          "headSha": "2b04f36366d280bc96256a8567febc3ebf66195a",
+          "title": "[P9/S-66] Runner"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-11-30T08:15:26.056Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 1,
+          "path": ".slicekit/reviews/P9-S-66-r1.md",
+          "blockers": 0,
+          "independent": false
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "draft-pr",
+      "at": "2026-11-30T08:28:09.375Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 244,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/244",
+          "headSha": "bddc89a0065044b45e5ce4941747129d2b6a4474",
+          "title": "[P9/S-66] Runner"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-11-30T08:33:53.650Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 2,
+          "path": ".slicekit/reviews/P9-S-66-r2.md",
+          "blockers": 0,
+          "independent": false
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "ci-green",
+      "at": "2026-11-30T11:30:16.713Z",
+      "by": "cli",
+      "evidence": {
+        "ci": {
+          "status": "success",
+          "sha": "8deca5c658db721934ce6fb4ca6690fcd27803d7",
+          "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/46382799143"
+        }
+      }
+    },
+    {
+      "from": "ci-green",
+      "to": "in-review",
+      "at": "2026-11-30T11:34:05.319Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 3,
+          "path": ".slicekit/reviews/P9-S-66i-r3.md",
+          "blockers": 0,
+          "independent": true
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "draft-pr",
+      "at": "2026-11-30T11:54:20.458Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 244,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/244",
+          "headSha": "2d80aa9b0bdfb945fe738e43b5c69d7484ba4eff",
+          "title": "[P9/S-66] Runner"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-11-30T11:59:31.867Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 4,
+          "path": ".slicekit/reviews/P9-S-66i-r4.md",
+          "blockers": 0,
+          "independent": true
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "ci-green",
+      "at": "2026-11-30T12:15:49.559Z",
+      "by": "cli",
+      "evidence": {
+        "ci": {
+          "status": "success",
+          "sha": "88e906417adb78b5f3247928d1cd23fc9f6bf0c9",
+          "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/46414338310"
+        }
+      }
+    },
+    {
+      "from": "ci-green",
+      "to": "ready",
+      "at": "2026-11-30T12:15:52.405Z",
+      "by": "cli",
+      "evidence": {}
+    }
+  ]
+}
