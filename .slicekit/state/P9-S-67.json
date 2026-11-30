@@ -1,8 +1,12 @@
 {
   "slice": "P9/S-67",
-  "state": "building",
+  "state": "draft-pr",
   "branch": null,
-  "pr": null,
+  "pr": {
+    "number": 250,
+    "url": "https://github.com/adityapandya1/agentic-slicekit/pull/250",
+    "headSha": "cea6a59e685c032968790dc0cea0532f3b4f4fa3"
+  },
   "redCommit": "22c77fbeec436973108010e65b822e9c421a0974",
   "frozenTests": [
     {
@@ -97,6 +101,22 @@
       "at": "2026-11-30T13:20:20.405Z",
       "by": "cli",
       "evidence": {}
+    },
+    {
+      "from": "building",
+      "to": "draft-pr",
+      "at": "2026-11-30T13:40:29.116Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 250,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/250",
+          "headSha": "cea6a59e685c032968790dc0cea0532f3b4f4fa3",
+          "title": "[P9/S-67] Scorer"
+        }
+      }
     }
   ]
 }
