@@ -2,6 +2,10 @@
 
 Each version of slicekit on npm, newest first. A 0.x version may change how a command works.
 
+## 0.8.3
+
+- P9/S-65 Task picker (#240)
+
 ## 0.8.2
 
 - P9/S-64 Models per role (#237)
