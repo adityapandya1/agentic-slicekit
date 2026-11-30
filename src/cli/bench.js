@@ -170,20 +170,27 @@ async function benchRun(root, cfg, values, io) {
     notRun,
   });
   let file;
+  // Review r3, H-3: a trial killed at bench.timeout prints no JSON, so what it spent is unknown. The
+  // run starts no trial after it, and records its cost as null rather than 0.
+  let timedOut = null;
   try {
     for (const p of planned) {
       const model = resolved.get(p.model);
-      if (spent >= cap) {
+      if (timedOut !== null || spent >= cap) {
         notRun.push({ task: p.task.id, agent: p.agent, model, trial: p.trial });
         continue;
       }
       const folder = makeTrialFolder(taskFiles(root, p.task));
       folders.push(folder);
       const r = await runTrial({ model, cwd: folder, prompt: trialPrompt(root, cfg, p.task), env, permissions: permissions.get(p.agent), timeoutMs });
-      spent += r.costUsd;
+      if (r.timedOut) {
+        r.costUsd = null;
+        timedOut = `${p.task.id} ${r.model ?? model} trial ${p.trial}`;
+      } else spent += r.costUsd;
       trials.push({ task: p.task.id, agent: p.agent, model: r.model ?? model, given: p.model, trial: p.trial, ...omit(r, 'model') });
       const how = r.timedOut ? `killed after ${minutes} minutes` : r.isError ? `failed, exit ${r.exitCode}` : 'ran';
-      io.stdout(`${p.task.id} ${r.model ?? model} trial ${p.trial}: ${how}, ${usd(r.costUsd)}, ${r.turns} turns\n`);
+      const cost = r.costUsd === null ? 'cost unknown' : usd(r.costUsd);
+      io.stdout(`${p.task.id} ${r.model ?? model} trial ${p.trial}: ${how}, ${cost}, ${r.turns} turns\n`);
       // Written after each trial, so the spend so far is on disk if the run stops.
       file = writeRunFile(root, cfg, record(), { secrets, name });
     }
@@ -192,8 +199,11 @@ async function benchRun(root, cfg, values, io) {
     // The trial folders go once the run file is written, or when the run stops on an error.
     removeFolders(folders);
   }
-  if (notRun.length > 0) io.stdout(`stopped at the cap ${usd(cap)}: ${notRun.length} trials not run, listed in the run file\n`);
-  io.stdout(`${trials.length} trials ran, ${usd(spent)} spent; wrote ${file}\n`);
+  if (timedOut !== null) {
+    io.stdout(`stopped because the trial ${timedOut} timed out after ${minutes} minutes and its cost is unknown: ${notRun.length} trials not run, listed in the run file\n`);
+  } else if (notRun.length > 0) io.stdout(`stopped at the cap ${usd(cap)}: ${notRun.length} trials not run, listed in the run file\n`);
+  const plus = timedOut !== null ? ' plus the unknown cost of the timed-out trial' : '';
+  io.stdout(`${trials.length} trials ran, ${usd(spent)} spent${plus}; wrote ${file}\n`);
   return 0;
 }
 

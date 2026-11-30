@@ -31,7 +31,7 @@ export const NO_CAP =
 export const runsDir = (root, cfg) => path.join(root, ...cfg.docsRoot.split('/'), 'benchmark', 'runs');
 
 // The cost of each earlier trial, by agent: { <agent>: [cost, …] }. A file that does not parse is
-// left out.
+// left out, and so is a trial killed at bench.timeout: its cost is unknown (review r3, H-3).
 export function earlierCosts(root, cfg) {
   const dir = runsDir(root, cfg);
   const out = {};
@@ -44,7 +44,7 @@ export function earlierCosts(root, cfg) {
       continue;
     }
     for (const t of Array.isArray(record?.trials) ? record.trials : []) {
-      if (typeof t?.agent !== 'string' || typeof t.costUsd !== 'number' || !Number.isFinite(t.costUsd)) continue;
+      if (typeof t?.agent !== 'string' || t.timedOut === true || typeof t.costUsd !== 'number' || !Number.isFinite(t.costUsd)) continue;
       (out[t.agent] ??= []).push(t.costUsd);
     }
   }

@@ -470,3 +470,67 @@ test('the run file is on disk after the first trial', () => {
   assert.deepEqual(lines[2].trials, [1], 'it holds the first trial');
   assert.equal(onlyRunFile(p.root).trials.length, 2);
 });
+
+// Review r3, H-3: a trial killed at bench.timeout has an unknown cost, so the run starts no trial
+// after it and lists the rest under notRun.
+test('a timed-out trial stops the run and lists the remaining trials as not run', { timeout: 240000 }, () => {
+  const p = projectWrapped({ bench: { cap: 100, trials: 3, timeout: 1 } });
+  const pidFile = path.join(p.tools, 'hung.pid');
+  const seen = path.join(p.tools, 'seen.jsonl');
+  const r = bench(p, ['--models', 'sonnet', '--yes'], { STANDIN_HANG: pidFile, STANDIN_SEEN: seen, STANDIN_RUNS: path.join(p.root, ...RUNS_DIR.split('/')) });
+  const pid = Number(fs.readFileSync(pidFile, 'utf8'));
+  try {
+    process.kill(pid);
+  } catch {
+    // already gone
+  }
+  assert.equal(r.code, 0, said(r));
+  assert.match(r.stdout, /timed out/, r.stdout);
+  assert.match(r.stdout, /cost is unknown/, r.stdout);
+
+  const record = onlyRunFile(p.root);
+  assert.equal(record.trials.length, 1, 'no trial started after the timed-out one');
+  assert.equal(record.trials[0].timedOut, true);
+  assert.equal(record.trials[0].costUsd, null, 'the cost of the timed-out trial is not recorded as 0');
+  assert.deepEqual(record.notRun.map((n) => n.trial), [2, 3]);
+  // The model check and the one trial: no -p run started after the timed-out trial.
+  assert.equal(fs.readFileSync(seen, 'utf8').split('\n').filter(Boolean).length, 2);
+});
+
+// Review r3, H-3: the estimate averages only trials whose cost is known.
+test('the estimate leaves out a timed-out trial', () => {
+  const p = project({ bench: { cap: 100 } });
+  const t = (trial, extra) => ({ task: DEV_TASK, agent: 'developer', model: SONNET, trial, durationMs: 1000, tokens: 300, turns: 3, exitCode: 0, ...extra });
+  writeJson(p.root, `${RUNS_DIR}/2026-11-01T00-00-00Z.json`, {
+    claudeVersion: VERSION,
+    trials: [t(1, { costUsd: 0.5 }), t(2, { costUsd: 0, timedOut: true, isError: true, exitCode: null }), t(3, { costUsd: null, timedOut: true, isError: true, exitCode: null })],
+    notRun: [],
+  });
+  const r = bench(p, ['--models', 'sonnet']);
+  // 3 trials at the one known 0.50 a trial; with the timed-out 0 averaged in it would read 0.75.
+  assert.match(r.stdout, /estimate: \$1\.50, from 1 earlier trials/, r.stdout);
+  assert.equal(runs(p.log).length, 0, 'no claude -p run started');
+});
+
+// A trial folder built from git history leaves out the project's .claude/ folder, so no project
+// hook, setting, agent or command runs in a trial.
+test('a trial folder holds no .claude entry', () => {
+  const p = project({ bench: { cap: 100, trials: 1 } });
+  assert.ok(fs.existsSync(path.join(p.root, '.claude', 'settings.json')), 'the project has .claude/settings.json');
+  fs.mkdirSync(path.join(p.root, 'test'), { recursive: true });
+  fs.writeFileSync(path.join(p.root, 'test', 'greet.test.js'), "import { test } from 'node:test';\ntest('greets', () => {});\n");
+  git(p.root, ['add', '-A']);
+  git(p.root, ['commit', '-q', '-m', 'test: greet']);
+  const at = git(p.root, ['rev-parse', 'HEAD']);
+  const tasks = readJson(p.root, TASKS_JSON);
+  const { pack: _, ...task } = tasks.tasks[0];
+  tasks.tasks = [{ ...task, id: 'P1-S-02-developer', at, reference: null }];
+  writeJson(p.root, TASKS_JSON, tasks);
+
+  const r = bench(p, ['--models', 'sonnet', '--yes']);
+  assert.equal(r.code, 0, said(r));
+  const trials = trialRuns(p.log);
+  assert.equal(trials.length, 1, 'one trial ran');
+  assert.ok(trials[0].files.includes('.slicekit/config.json'), 'the trial folder holds the project files');
+  assert.ok(!trials[0].files.some((f) => f.split('/')[0].toLowerCase() === '.claude'), trials[0].files.join(', '));
+});

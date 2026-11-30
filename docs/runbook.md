@@ -130,9 +130,11 @@ The first thing to check:
 `slicekit bench run --models <id,…>` runs the tasks `slicekit bench pick --confirm` wrote, each as headless Claude Code runs on the team's own account (REQ-6.3, D-119). A run needs:
 
 - Claude Code installed and logged in: `claude --version` answers, and `claude -p "hi"` runs. A trial uses Claude Code's own login; the run takes `ANTHROPIC_API_KEY` out of the trial's environment unless `CI` is set.
-- A spending cap, `bench.cap` in `.slicekit/config.json`, in US dollars, such as `"bench": { "cap": 20 }`. With none, the run is refused naming `bench.cap`. `bench.trials` sets how many times each task runs with each model; absent is 3. `bench.timeout` sets the minutes each trial and model-check run may take, a whole number from 1 to 240; absent is 30.
+- A spending cap, `bench.cap` in `.slicekit/config.json`, in US dollars, such as `"bench": { "cap": 20 }`. With none, the run is refused naming `bench.cap`. `bench.trials` sets how many times each task runs with each model; absent is 3. `bench.timeout` sets the minutes each trial and model-check run may take, a whole number from 1 to 240; absent is 30. A trial killed at the timeout stops the run.
 - `commands.test` set, for developer and fixer trials: a trial runs with `--permission-mode acceptEdits`; a developer or fixer may use Read, Grep, Glob, Edit, Write and Bash only for that command, and a reviewer, auditor, ops or designer trial only Read, Grep and Glob.
 - `ANTHROPIC_API_KEY` in the environment only for the new-model check, which calls Anthropic's models API. The kit writes the key to no file.
+
+A trial's folder holds a copy of the task's files with no `.git` and no `.claude/`, so the project's settings, hooks, agents and commands do not run in a trial.
 
 The run prints its estimate and the cap and starts nothing until it is run again with `--yes`. It writes `<docsRoot>/benchmark/runs/<start time>.json`; commit that file in a pull request. It changes no agent file and no `models` entry.
 
@@ -142,7 +144,7 @@ The first thing to check:
 - `Claude Code did not answer claude --version`: Claude Code is not on `PATH`, or `SLICEKIT_CLAUDE` names a program that does not run.
 - `stopped at the cap`: spend reached `bench.cap`; the run file lists the trials not run under `notRun`. Raise the cap or run fewer models.
 - A trial recorded with `isError: true`: its run exited with an error, and the run file holds the exit status and the first line of the reason. It was not run again.
-- A trial recorded with `timedOut: true`: its run took longer than `bench.timeout` minutes and was killed with every process it started. Raise `bench.timeout`, or run `claude -p --model <id>` in a copy of the task's files to see where it stops.
+- `stopped because the trial <task> <model> trial <n> timed out`: that trial took longer than `bench.timeout` minutes and was killed with every process it started. A killed run prints no cost, so the run file records its `costUsd` as `null` and `timedOut: true`, the run started no further trial, and every remaining trial is listed under `notRun`. The spend printed leaves out that trial's cost, and later estimates leave the trial out. Check the account's usage for what it spent. Raise `bench.timeout`, or run `claude -p --model <id>` in a copy of the task's files to see where it stops, then run again.
 - A run that stopped part way: the run file is written after each trial, so it holds the trials run and their spend up to the stop.
 - `the trial tool rule ... cannot be passed through cmd.exe`: on Windows, `commands.test` holds a double quote or a percent sign. Put the command in an npm script and set `commands.test` to `npm run <script>`.
 

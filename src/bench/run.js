@@ -1,8 +1,9 @@
 // P9/S-66 (REQ-6.3, REQ-6.5, REQ-6.9, D-114, D-121, D-124): a benchmark run. Each confirmed task
 // of <docsRoot>/benchmark/tasks.json runs with each model, `bench.trials` times, each trial in a new
 // folder under the system's temporary folder holding a copy of the task's files: no `.git`, so no
-// history and no remote, and for a developer or fixer task no file of the reference answer. The run
-// file <docsRoot>/benchmark/runs/<time>.json records each trial and the trials the cap left unrun:
+// history and no remote, no `.claude/`, and for a developer or fixer task no file of the reference
+// answer. The run file <docsRoot>/benchmark/runs/<time>.json records each trial and the trials left
+// unrun by the cap or by a timed-out trial, whose costUsd is null:
 //   { claudeVersion, startedAt, cap, trialsPerModel, models: [{ given, model }], probes, spentUsd,
 //     trials: [{ task, agent, model, given, trial, durationMs, tokens, costUsd, turns, exitCode, isError, timedOut, error }],
 //     notRun: [{ task, agent, model, trial }] }
@@ -82,7 +83,9 @@ export function taskFiles(root, task) {
   return { ...files, ...change };
 }
 
-const SAFE = (rel) => rel !== '' && !rel.split('/').includes('..') && !path.isAbsolute(rel) && !/^[A-Za-z]:/.test(rel) && rel.split('/')[0] !== '.git';
+// A trial folder holds no `.git` and no `.claude/`: the project's settings, hooks, agents and
+// commands would otherwise run in the trial.
+const SAFE = (rel) => rel !== '' && !rel.split('/').includes('..') && !path.isAbsolute(rel) && !/^[A-Za-z]:/.test(rel) && !['.git', '.claude'].includes(rel.split('/')[0].toLowerCase());
 
 export function makeTrialFolder(files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slicekit-trial-'));
