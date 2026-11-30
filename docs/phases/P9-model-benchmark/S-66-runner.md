@@ -37,7 +37,7 @@ decisions: [D-108, D-111, D-112, D-113, D-114, D-119, D-120, D-121, D-124, D-125
 
 ### Task 1: One trial through Claude Code
 
-**Files:** Create `src/bench/claude.js`, `src/bench/run.js`, `test/bench-run.test.js`, `test/fixtures/bench/claude-standin.js`.
+**Files:** Create `src/bench/claude.js`, `src/bench/run.js`, `test/bench-run.test.js` (the stand-in for `claude` is written by that test file at run time).
 
 - [ ] **Step 1: Failing tests** — the first two, the sixth, seventh and eighth tests above, with the stand-in printing recorded JSON.
 - [ ] **Step 2: Run** `node --test test/bench-run.test.js` → FAIL.
