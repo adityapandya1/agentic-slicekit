@@ -307,8 +307,9 @@ function modelsErrors(models) {
 
 // REQ-6.3, REQ-6.5, D-124, D-125: bench is optional. bench.cap is the spending cap of a benchmark
 // run in US dollars (with none, slicekit bench run is refused); bench.trials is how many times each
-// task runs with each model (absent reads as 3).
-const BENCH_KEYS = ['cap', 'trials'];
+// task runs with each model (absent reads as 3); bench.timeout is the minutes a trial or model-check
+// run may take before it is killed (absent reads as 30; review r1, H-2).
+const BENCH_KEYS = ['cap', 'trials', 'timeout'];
 function benchErrors(bench) {
   if (bench === undefined) return [];
   if (!isObject(bench)) return ['bench: must be an object'];
@@ -318,6 +319,9 @@ function benchErrors(bench) {
   }
   if (bench.trials !== undefined && !(Number.isInteger(bench.trials) && bench.trials >= 1 && bench.trials <= 100)) {
     errors.push('bench.trials: must be a whole number from 1 to 100');
+  }
+  if (bench.timeout !== undefined && !(Number.isInteger(bench.timeout) && bench.timeout >= 1 && bench.timeout <= 240)) {
+    errors.push('bench.timeout: must be a whole number of minutes from 1 to 240');
   }
   for (const key of Object.keys(bench)) if (!BENCH_KEYS.includes(key)) errors.push(`bench.${key}: unknown key; use ${BENCH_KEYS.join(', ')}`);
   return errors;

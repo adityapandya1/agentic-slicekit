@@ -34,6 +34,15 @@ A project with no merged slice with frozen tests gets the built-in pack under `t
 
 A trial is one headless Claude Code run, `claude -p --model <id> --output-format json`, given the agent's brief and the task on its input. It runs in a new folder under the system's temporary folder that holds a copy of the task's files and no `.git`, so it has no history and no remote: the merged answer cannot be read and the trial cannot push. A developer or fixer task's folder holds the files at the task's commit, from before the merged change; a reviewer, auditor or ops task's folder holds those with the change it judges laid over them. The environment variable `SLICEKIT_CLAUDE` names a program to run in place of `claude`.
 
+A trial runs with `--permission-mode acceptEdits` and an `--allowedTools` list set by its agent. It never runs with `--dangerously-skip-permissions` or `bypassPermissions`.
+
+| Agent | Allowed tools |
+|---|---|
+| reviewer, auditor, ops, designer | `Read`, `Grep`, `Glob` |
+| developer, fixer | `Read`, `Grep`, `Glob`, `Edit`, `Write`, and `Bash(<commands.test>:*)`: Bash only for the project's own test command from `commands.test` in `.slicekit/config.json`; with none set, no Bash |
+
+The model check runs with no tools. On Windows, where `claude` is a `.cmd` run through `cmd.exe`, a run whose `commands.test` holds a double quote or a percent sign is refused before any trial.
+
 What it may spend:
 
 | Setting or flag | What it does |
@@ -41,10 +50,11 @@ What it may spend:
 | `bench.cap` | the spending cap in US dollars. With none set the run is refused, naming the setting, and nothing is spent. |
 | no `--yes` | the run prints how many trials it plans, an estimate of their cost and the cap, and starts no trial. The estimate is the mean cost of a trial of the same agent in the earlier run files; with none, it says it has no estimate. |
 | `--yes` | the person has read the estimate, and the run starts. Once its spend reaches the cap it starts no further trial. |
+| `bench.timeout` | the minutes each trial and each model-check run may take, a whole number from 1 to 240; with none set, 30. A run past it is killed, with every process it started, and recorded as a failed trial with `timedOut: true`. |
 
-With `--yes` the run first reads `claude --version` and checks each model with one short run in an empty folder. A model Claude Code cannot run is refused and named before any trial; the check runs count towards the spend. Each trial's time, tokens, cost, turns and exit status come from the run's JSON. A trial whose run exits with an error is recorded as failed with its exit status and is not run again.
+With `--yes` the run first reads `claude --version` and checks each model with one short run in an empty folder. A model Claude Code cannot run is refused and named before any trial; the check runs count towards the spend. Each trial's time, tokens, cost, turns and exit status come from the run's JSON. A trial whose run exits with an error, or is killed at `bench.timeout`, is recorded as failed with its exit status and is not run again.
 
-The run file, `<docsRoot>/benchmark/runs/<start time>.json`, records the output of `claude --version`, the cap, each model as given with the full model ID it ran on, each trial with that full ID, and under `notRun` each trial the cap left unrun. No alias is recorded alone. The run passes no key on the command line, writes the value of `ANTHROPIC_API_KEY` to no file, and changes no agent file and no `models` entry: a person sets the models in a pull request, with `slicekit models apply`.
+The run file, `<docsRoot>/benchmark/runs/<start time>.json`, records the output of `claude --version`, the cap, each model as given with the full model ID it ran on, each trial with that full ID, and under `notRun` each trial the cap left unrun. No alias is recorded alone. The run writes the file again after each trial, so the spend of the trials already run is on disk if the run stops. The run passes no key on the command line, writes the value of `ANTHROPIC_API_KEY` to no file, and changes no agent file and no `models` entry: a person sets the models in a pull request, with `slicekit models apply`.
 
 On a person's machine a trial uses Claude Code's own login, so the run takes `ANTHROPIC_API_KEY` out of the trial's environment. With `CI` set it leaves the key in, since in CI the key is how Claude Code logs in.
 
@@ -61,7 +71,7 @@ Neither commits anything.
 | Exit | Meaning |
 |---|---|
 | 0 | `pick`: the list is printed, and with `--confirm` written. `run`: the estimate is printed, or with `--yes` the run file is written |
-| 1 | `run` refused: no `bench.cap`, no confirmed task, Claude Code not found, or a model Claude Code cannot run |
+| 1 | `run` refused: no `bench.cap`, no confirmed task, Claude Code not found, a model Claude Code cannot run, or on Windows a `commands.test` that `cmd.exe` would change |
 | 2 | bad usage or a config problem |
 
 ## Example

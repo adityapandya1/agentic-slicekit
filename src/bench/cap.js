@@ -6,11 +6,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const DEFAULT_TRIALS = 3;
+export const DEFAULT_TIMEOUT_MINUTES = 30;
 
 export const usd = (n) => `$${n.toFixed(2)}`;
 
 export function trialsOf(cfg) {
   return cfg.bench?.trials ?? DEFAULT_TRIALS;
+}
+
+// The minutes a trial or model-check run may take (bench.timeout), 30 when unset.
+export function timeoutOf(cfg) {
+  return cfg.bench?.timeout ?? DEFAULT_TIMEOUT_MINUTES;
 }
 
 // The cap, or null when none is set.

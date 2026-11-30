@@ -13,9 +13,9 @@ import { ConfigError, loadConfig } from '../config.js';
 import { writeText } from '../fs.js';
 import { packTasks, PACK_PATH } from '../bench/pack.js';
 import { projectAgents, suggestTasks, taskRecord } from '../bench/tasks.js';
-import { capOf, estimate, NO_CAP, trialsOf, usd } from '../bench/cap.js';
-import { claudeVersion, MODEL_ID, probeModel, runTrial } from '../bench/claude.js';
-import { BenchError, makeTrialFolder, removeFolders, planTrials, readConfirmed, taskFiles, trialPrompt, writeRunFile } from '../bench/run.js';
+import { capOf, estimate, NO_CAP, timeoutOf, trialsOf, usd } from '../bench/cap.js';
+import { claudeVersion, MODEL_ID, probeModel, runTrial, shellUnsafe, trialPermissionArgs } from '../bench/claude.js';
+import { BenchError, makeTrialFolder, removeFolders, planTrials, readConfirmed, runFileName, taskFiles, trialPrompt, writeRunFile } from '../bench/run.js';
 
 const USAGE = 'bench pick [--confirm] | bench run --models <id,…> [--yes]';
 
@@ -75,7 +75,7 @@ function pick(root, cfg, values, io) {
   return 0;
 }
 
-function benchRun(root, cfg, values, io) {
+async function benchRun(root, cfg, values, io) {
   const env = process.env;
   const key = Object.entries(env).find(([k]) => k.toUpperCase() === 'ANTHROPIC_API_KEY')?.[1];
   const secrets = key ? [key] : [];
@@ -118,7 +118,19 @@ function benchRun(root, cfg, values, io) {
     return 0;
   }
 
-  const version = claudeVersion(env);
+  // Review r1, H-1: each agent's permission mode and tools. On Windows the .cmd runs through cmd.exe,
+  // which would change a test command holding a double quote or a percent sign.
+  const permissions = new Map(tasks.map((t) => [t.agent, trialPermissionArgs(t.agent, cfg.commands?.test)]));
+  const unsafe = shellUnsafe([...permissions.values()].flat(), env);
+  if (unsafe !== null) {
+    io.stderr(`slicekit: the trial tool rule ${unsafe} cannot be passed through cmd.exe: commands.test holds a double quote or a percent sign\n`);
+    return 1;
+  }
+  // Review r1, H-2: every run is killed past bench.timeout minutes.
+  const minutes = timeoutOf(cfg);
+  const timeoutMs = minutes * 60 * 1000;
+
+  const version = await claudeVersion(env, { timeoutMs });
   if (version === null) {
     io.stderr('slicekit: Claude Code did not answer claude --version; install it and log in, or set SLICEKIT_CLAUDE to the program to run\n');
     return 1;
@@ -128,7 +140,7 @@ function benchRun(root, cfg, values, io) {
   const resolved = new Map();
   const refused = [];
   for (const m of given) {
-    const p = probeModel(m, env);
+    const p = await probeModel(m, env, { timeoutMs });
     spent += p.costUsd;
     probes.push({ given: m, model: p.model, costUsd: p.costUsd, ok: p.ok });
     if (p.ok) resolved.set(m, p.model);
@@ -144,6 +156,19 @@ function benchRun(root, cfg, values, io) {
   const trials = [];
   const notRun = [];
   const folders = [];
+  const name = runFileName(root, cfg, startedAt);
+  const record = () => ({
+    claudeVersion: version,
+    startedAt,
+    cap,
+    trialsPerModel: n,
+    timeoutMinutes: minutes,
+    models: given.map((g) => ({ given: g, model: resolved.get(g) })),
+    probes,
+    spentUsd: Math.round(spent * 1e6) / 1e6,
+    trials,
+    notRun,
+  });
   let file;
   try {
     for (const p of planned) {
@@ -154,24 +179,15 @@ function benchRun(root, cfg, values, io) {
       }
       const folder = makeTrialFolder(taskFiles(root, p.task));
       folders.push(folder);
-      const r = runTrial({ model, cwd: folder, prompt: trialPrompt(root, cfg, p.task), env });
+      const r = await runTrial({ model, cwd: folder, prompt: trialPrompt(root, cfg, p.task), env, permissions: permissions.get(p.agent), timeoutMs });
       spent += r.costUsd;
       trials.push({ task: p.task.id, agent: p.agent, model: r.model ?? model, given: p.model, trial: p.trial, ...omit(r, 'model') });
-      io.stdout(`${p.task.id} ${r.model ?? model} trial ${p.trial}: ${r.isError ? `failed, exit ${r.exitCode}` : 'ran'}, ${usd(r.costUsd)}, ${r.turns} turns\n`);
+      const how = r.timedOut ? `killed after ${minutes} minutes` : r.isError ? `failed, exit ${r.exitCode}` : 'ran';
+      io.stdout(`${p.task.id} ${r.model ?? model} trial ${p.trial}: ${how}, ${usd(r.costUsd)}, ${r.turns} turns\n`);
+      // Written after each trial, so the spend so far is on disk if the run stops.
+      file = writeRunFile(root, cfg, record(), { secrets, name });
     }
-
-    const record = {
-      claudeVersion: version,
-      startedAt,
-      cap,
-      trialsPerModel: n,
-      models: given.map((g) => ({ given: g, model: resolved.get(g) })),
-      probes,
-      spentUsd: Math.round(spent * 1e6) / 1e6,
-      trials,
-      notRun,
-    };
-    file = writeRunFile(root, cfg, record, { secrets });
+    file = writeRunFile(root, cfg, record(), { secrets, name });
   } finally {
     // The trial folders go once the run file is written, or when the run stops on an error.
     removeFolders(folders);

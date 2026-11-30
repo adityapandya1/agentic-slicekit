@@ -4,7 +4,7 @@
 // history and no remote, and for a developer or fixer task no file of the reference answer. The run
 // file <docsRoot>/benchmark/runs/<time>.json records each trial and the trials the cap left unrun:
 //   { claudeVersion, startedAt, cap, trialsPerModel, models: [{ given, model }], probes, spentUsd,
-//     trials: [{ task, agent, model, given, trial, durationMs, tokens, costUsd, turns, exitCode, isError, error }],
+//     trials: [{ task, agent, model, given, trial, durationMs, tokens, costUsd, turns, exitCode, isError, timedOut, error }],
 //     notRun: [{ task, agent, model, trial }] }
 import fs from 'node:fs';
 import os from 'node:os';
@@ -161,13 +161,20 @@ export function removeFolders(folders) {
   }
 }
 
-// Writes the run file, scrubbed of secrets and local absolute paths.
-export function writeRunFile(root, cfg, record, { secrets = [] } = {}) {
+// The run file's name for a run started at startedAt: a name no earlier run file has.
+export function runFileName(root, cfg, startedAt) {
   const dir = runsDir(root, cfg);
-  const stamp = record.startedAt.replace(/\.\d+Z$/, 'Z').replace(/:/g, '-');
+  const stamp = startedAt.replace(/\.\d+Z$/, 'Z').replace(/:/g, '-');
   let name = `${stamp}.json`;
   for (let i = 2; fs.existsSync(path.join(dir, name)); i++) name = `${stamp}-${i}.json`;
+  return name;
+}
+
+// Writes the run file, scrubbed of secrets and local absolute paths. The run writes it again after
+// each trial under the same name (review r1, H-2), so the spend of the trials already run is on
+// disk if the run stops.
+export function writeRunFile(root, cfg, record, { secrets = [], name = runFileName(root, cfg, record.startedAt) } = {}) {
   const text = `${JSON.stringify(scrubber(root, secrets)(record), null, 2)}\n`;
-  writeText(path.join(dir, name), text);
+  writeText(path.join(runsDir(root, cfg), name), text);
   return `${cfg.docsRoot}/benchmark/runs/${name}`;
 }

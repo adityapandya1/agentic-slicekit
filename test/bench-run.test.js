@@ -342,3 +342,131 @@ test('a run writes only its run file and changes no agent file or models entry',
     assert.ok(within(c.cwd, p.tmp), `${c.cwd} is under the temporary folder`);
   }
 });
+
+// Review r1, H-1 and H-2. A wrapper around the stand-in, written beside it: with STANDIN_SEEN set,
+// each `-p` run first appends to that file the run files under STANDIN_RUNS and the trials each
+// holds; with STANDIN_HANG set, a trial run (a folder holding test/greet.test.js) starts a child
+// that writes its pid to STANDIN_HANG and never exits, and never exits itself. Else it runs the
+// stand-in. The frozen tests above keep the plain stand-in.
+const WRAPPER = `
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const argv = process.argv.slice(3);
+if (argv.includes('-p') && process.env.STANDIN_SEEN) {
+  const dir = process.env.STANDIN_RUNS;
+  const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort() : [];
+  const trials = files.map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).trials.length);
+  fs.appendFileSync(process.env.STANDIN_SEEN, JSON.stringify({ files, trials }) + '\\n');
+}
+if (argv.includes('-p') && process.env.STANDIN_HANG && fs.existsSync('test/greet.test.js')) {
+  const child = spawn(process.execPath, ['-e', 'require("node:fs").writeFileSync(process.argv[1], String(process.pid)); setInterval(() => {}, 1000);', process.env.STANDIN_HANG], { stdio: 'inherit' });
+  child.unref();
+  setInterval(() => {}, 1000);
+} else {
+  require(path.join(__dirname, 'claude-standin.cjs'));
+}
+`;
+
+// project(), with SLICEKIT_CLAUDE naming the wrapper, and the config and tasks.json changed by
+// edit(cfg, tasks) when given.
+function projectWrapped(opts, edit) {
+  const p = project(opts);
+  const tools = path.dirname(p.log);
+  const script = path.join(tools, 'claude-wrapper.cjs');
+  fs.writeFileSync(script, WRAPPER);
+  let program;
+  if (process.platform === 'win32') {
+    program = path.join(tools, 'claude-wrapped.cmd');
+    fs.writeFileSync(program, `@"${process.execPath}" "${script}" "${p.log}" %*\r\n`);
+  } else {
+    program = path.join(tools, 'claude-wrapped');
+    fs.writeFileSync(program, `#!/bin/sh\nexec "${process.execPath}" "${script}" "${p.log}" "$@"\n`, { mode: 0o755 });
+  }
+  if (edit) {
+    const cfg = readJson(p.root, '.slicekit/config.json');
+    const tasks = readJson(p.root, TASKS_JSON);
+    edit(cfg, tasks);
+    writeJson(p.root, '.slicekit/config.json', cfg);
+    writeJson(p.root, TASKS_JSON, tasks);
+  }
+  return { ...p, env: { ...p.env, SLICEKIT_CLAUDE: program }, tools };
+}
+
+const after = (argv, flag) => argv.slice(argv.indexOf(flag) + 1);
+
+test('a developer trial runs with acceptEdits and the test command rule and a reviewer trial with only the read tools', () => {
+  const TEST_COMMAND = 'node --test test/';
+  const p = projectWrapped({ bench: { cap: 100, trials: 1 } }, (cfg) => {
+    cfg.commands.test = TEST_COMMAND;
+  });
+  // The pack's developer and reviewer tasks.
+  const pick = runCli(['bench', 'pick', '--confirm'], { cwd: p.root, env: p.env });
+  assert.equal(pick.code, 0, pick.stderr);
+  const tasks = readJson(p.root, TASKS_JSON);
+  tasks.tasks = tasks.tasks.filter((t) => ['developer', 'reviewer'].includes(t.agent));
+  assert.equal(tasks.tasks.length, 2, 'the pack has a developer and a reviewer task');
+  writeJson(p.root, TASKS_JSON, tasks);
+
+  const r = bench(p, ['--models', 'sonnet', '--yes']);
+  assert.equal(r.code, 0, said(r));
+  const trials = trialRuns(p.log);
+  // The developer's folder holds no reference answer; the reviewer's holds the change it judges.
+  const dev = trials.filter((c) => !c.files.includes('src/greet.js'));
+  const rev = trials.filter((c) => c.files.includes('src/greet.js'));
+  assert.equal(dev.length, 1, 'one developer trial');
+  assert.equal(rev.length, 1, 'one reviewer trial');
+
+  for (const t of trials) {
+    assert.equal(after(t.argv, '--permission-mode')[0], 'acceptEdits', t.argv.join(' '));
+    assert.ok(!t.argv.some((a) => /dangerously-skip-permissions|bypassPermissions/.test(a)), t.argv.join(' '));
+  }
+  assert.deepEqual(after(dev[0].argv, '--allowedTools'), ['Read', 'Grep', 'Glob', 'Edit', 'Write', `Bash(${TEST_COMMAND}:*)`]);
+  assert.deepEqual(after(rev[0].argv, '--allowedTools'), ['Read', 'Grep', 'Glob']);
+
+  // The model check keeps no tools.
+  const probes = runs(p.log).filter((c) => !c.files.includes('test/greet.test.js'));
+  assert.ok(probes.length >= 1, 'a model check ran');
+  for (const c of probes) assert.ok(!c.argv.includes('--allowedTools') && !c.argv.includes('--permission-mode'), c.argv.join(' '));
+});
+
+test('a trial run past the timeout is killed with its process tree and recorded with timedOut', { timeout: 240000 }, () => {
+  const p = projectWrapped({ bench: { cap: 100, trials: 1, timeout: 1 } });
+  const pidFile = path.join(p.tools, 'hung.pid');
+  const started = Date.now();
+  const r = bench(p, ['--models', 'sonnet', '--yes'], { STANDIN_HANG: pidFile });
+  assert.equal(r.code, 0, said(r));
+  assert.ok(Date.now() - started >= 60 * 1000, 'the run waited the 1 minute timeout');
+
+  const record = onlyRunFile(p.root);
+  assert.equal(record.trials.length, 1);
+  const trial = record.trials[0];
+  assert.equal(trial.timedOut, true);
+  assert.equal(trial.isError, true, 'recorded as a failed trial');
+
+  // The hung run's child was killed with it.
+  const pid = Number(fs.readFileSync(pidFile, 'utf8'));
+  assert.ok(pid > 0, 'the child wrote its pid');
+  let alive = true;
+  try {
+    process.kill(pid, 0);
+  } catch {
+    alive = false;
+  }
+  if (alive) process.kill(pid);
+  assert.equal(alive, false, `the hung run's child ${pid} is not running`);
+});
+
+test('the run file is on disk after the first trial', () => {
+  const p = projectWrapped({ bench: { cap: 100, trials: 2 } });
+  const seen = path.join(p.tools, 'seen.jsonl');
+  const r = bench(p, ['--models', 'sonnet', '--yes'], { STANDIN_SEEN: seen, STANDIN_RUNS: path.join(p.root, ...RUNS_DIR.split('/')) });
+  assert.equal(r.code, 0, said(r));
+  const lines = fs.readFileSync(seen, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  // The model check, then the two trials: the second trial starts with the run file holding the first.
+  assert.equal(lines.length, 3, JSON.stringify(lines));
+  assert.deepEqual(lines[1].files, [], 'no run file before the first trial');
+  assert.equal(lines[2].files.length, 1, 'the run file exists after the first trial');
+  assert.deepEqual(lines[2].trials, [1], 'it holds the first trial');
+  assert.equal(onlyRunFile(p.root).trials.length, 2);
+});
