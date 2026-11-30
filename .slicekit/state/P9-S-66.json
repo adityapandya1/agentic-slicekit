@@ -1,6 +1,6 @@
 {
   "slice": "P9/S-66",
-  "state": "draft-pr",
+  "state": "in-review",
   "branch": null,
   "pr": {
     "number": 244,
@@ -43,7 +43,15 @@
     }
   ],
   "unfrozen": [],
-  "verdicts": [],
+  "verdicts": [
+    {
+      "round": 1,
+      "path": ".slicekit/reviews/P9-S-66-r1.md",
+      "blockers": 0,
+      "independent": false,
+      "headSha": "2b04f36366d280bc96256a8567febc3ebf66195a"
+    }
+  ],
   "ci": null,
   "mergedAt": null,
   "handoff": null,
@@ -115,6 +123,20 @@
           "url": "https://github.com/adityapandya1/agentic-slicekit/pull/244",
           "headSha": "2b04f36366d280bc96256a8567febc3ebf66195a",
           "title": "[P9/S-66] Runner"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-11-30T08:15:26.056Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 1,
+          "path": ".slicekit/reviews/P9-S-66-r1.md",
+          "blockers": 0,
+          "independent": false
         }
       }
     }
