@@ -91,7 +91,7 @@
   },
   "_slicekit": {
     "managed": true,
-    "version": "0.8.3",
+    "version": "0.8.4",
     "cli": "node bin/slicekit.js"
   }
 }
