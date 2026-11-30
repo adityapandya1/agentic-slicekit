@@ -17,7 +17,7 @@ THEN no agent file and no `models` entry in `.slicekit/config.json` changed.
 
 Cites: D-108, D-109, `../intake/2026-11-28-model-benchmark.md`.
 
-Enforced by: `test/bench-run.test.js` (a run writes only its run file and the report). <!-- slicekit:pending P9/S-66 -->
+Enforced by: `test/bench-run.test.js` (a run writes only its run file and the report).
 
 ## REQ-6.2 Picking the tasks
 
@@ -63,7 +63,7 @@ resolved to and the Claude Code version.
 
 Cites: D-111, D-114, D-121, D-124.
 
-Enforced by: `test/bench-run.test.js`, with a stand-in for `claude` that prints recorded JSON. <!-- slicekit:pending P9/S-66 -->
+Enforced by: `test/bench-run.test.js`, with a stand-in for `claude` that prints recorded JSON.
 
 ## REQ-6.4 Scoring each agent's work
 
@@ -106,7 +106,7 @@ starts no further trial and the run record lists the trials not run.
 
 Cites: D-112, D-125.
 
-Enforced by: `test/bench-run.test.js`. <!-- slicekit:pending P9/S-66 -->
+Enforced by: `test/bench-run.test.js`.
 
 ## REQ-6.6 The report
 
@@ -180,7 +180,7 @@ key's value.
 
 Cites: D-119, D-120, D-121.
 
-Enforced by: `test/bench-run.test.js`; <!-- slicekit:pending P9/S-66 -->
+Enforced by: `test/bench-run.test.js`;
 `test/bench-check.test.js`. <!-- slicekit:pending P9/S-69 -->
 
 ## REQ-6.10 Out of scope
@@ -195,4 +195,4 @@ refuses that model and names it.
 
 Cites: D-113.
 
-Enforced by: `test/bench-run.test.js`. <!-- slicekit:pending P9/S-66 -->
+Enforced by: `test/bench-run.test.js`.

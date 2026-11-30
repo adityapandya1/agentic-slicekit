@@ -125,6 +125,23 @@ The first thing to check:
 - `<file> differs from the kit's templates in more than its model: line`: the kit was upgraded and `slicekit update` has not written its files yet. Run `slicekit update --yes`, which renders the same map, then `slicekit models apply` again.
 - `<file> is edited since slicekit wrote it`: `models apply` leaves an edited file as it is. Move the edit out of the file, or run `slicekit update --yes --force`.
 
+## Running a model benchmark
+
+`slicekit bench run --models <id,…>` runs the tasks `slicekit bench pick --confirm` wrote, each as headless Claude Code runs on the team's own account (REQ-6.3, D-119). A run needs:
+
+- Claude Code installed and logged in: `claude --version` answers, and `claude -p "hi"` runs. A trial uses Claude Code's own login; the run takes `ANTHROPIC_API_KEY` out of the trial's environment unless `CI` is set.
+- A spending cap, `bench.cap` in `.slicekit/config.json`, in US dollars, such as `"bench": { "cap": 20 }`. With none, the run is refused naming `bench.cap`. `bench.trials` sets how many times each task runs with each model; absent is 3.
+- `ANTHROPIC_API_KEY` in the environment only for the new-model check, which calls Anthropic's models API. The kit writes the key to no file.
+
+The run prints its estimate and the cap and starts nothing until it is run again with `--yes`. It writes `<docsRoot>/benchmark/runs/<start time>.json`; commit that file in a pull request. It changes no agent file and no `models` entry.
+
+The first thing to check:
+
+- `Claude Code cannot run the model <id>`: the one-turn check run of that model failed, so no trial started. The model ID is mistyped, the account has no access to it, or it is a model Claude Code does not run, such as one reached only through a gateway to another provider (REQ-6.10). The text after the colon is Claude Code's own reason. Run `claude -p --model <id> "hi"` to see it, then fix or remove the ID in `--models`.
+- `Claude Code did not answer claude --version`: Claude Code is not on `PATH`, or `SLICEKIT_CLAUDE` names a program that does not run.
+- `stopped at the cap`: spend reached `bench.cap`; the run file lists the trials not run under `notRun`. Raise the cap or run fewer models.
+- A trial recorded with `isError: true`: its run exited with an error, and the run file holds the exit status and the first line of the reason. It was not run again.
+
 ## Actions and who may take them
 
 The author merges pull requests and publishes versions. Anyone may run `slicekit check` and the read-only queries (D-82).
