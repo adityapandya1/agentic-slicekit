@@ -42,7 +42,7 @@ the built-in pack from `examples/`.
 
 Cites: D-110, D-116, D-123, D-127, D-129, `../intake/2026-11-28-model-benchmark.md`.
 
-Enforced by: `test/bench-pick.test.js`. <!-- slicekit:pending P9/S-65 -->
+Enforced by: `test/bench-pick.test.js`.
 
 ## REQ-6.3 Running a trial
 

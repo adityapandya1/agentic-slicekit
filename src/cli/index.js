@@ -6,6 +6,7 @@ import { sliceFromBranch } from '../ids.js';
 import { findSliceFiles, parseSliceFile } from '../slicefile.js';
 import { auditCommand } from './audit.js';
 import { baselineCommand } from './baseline.js';
+import { benchCommand } from './bench.js';
 import { branchCommand } from './branch.js';
 import { briefCommand } from './brief.js';
 import { buildCommand } from './build.js';
@@ -45,6 +46,7 @@ import { workflowCommand } from './workflow.js';
 export const COMMANDS = {
   audit: auditCommand,
   baseline: baselineCommand,
+  bench: benchCommand,
   branch: branchCommand,
   brief: briefCommand,
   build: buildCommand,

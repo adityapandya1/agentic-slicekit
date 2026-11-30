@@ -1,0 +1,287 @@
+{
+  "slice": "P9/S-65",
+  "state": "ready",
+  "branch": null,
+  "pr": {
+    "number": 240,
+    "url": "https://github.com/adityapandya1/agentic-slicekit/pull/240",
+    "headSha": "62d5f2044ca5ab346e0de8083ead1074dacf948e"
+  },
+  "redCommit": "f313ed797dfb5559fae44335c8cedb0f4578758c",
+  "frozenTests": [
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "pick lists merged slices with frozen tests and a quick one among them"
+    },
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "a task holds no file of the merged change"
+    },
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "a slice with no frozen tests is never suggested"
+    },
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "pick writes no task list until a person confirms it"
+    },
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "a reviewer task plants one defect from the fixed list and records it"
+    },
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "a fixer task replays a past verdict with a blocker"
+    },
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "a new project with no merged slice gets the built-in pack"
+    },
+    {
+      "file": "test/user-guide.test.js",
+      "name": "the bench command has a page"
+    }
+  ],
+  "unfrozen": [],
+  "verdicts": [
+    {
+      "round": 1,
+      "path": ".slicekit/reviews/P9-S-65-r1.md",
+      "blockers": 0,
+      "independent": false,
+      "headSha": "9b9a3e43186613d9a4f7c18853b3a7eeb7886890"
+    },
+    {
+      "round": 2,
+      "path": ".slicekit/reviews/P9-S-65-r2.md",
+      "blockers": 0,
+      "independent": false,
+      "headSha": "6623e4ff53b34fdd07590bc127a85e52e80c68cc"
+    },
+    {
+      "round": 3,
+      "path": ".slicekit/reviews/P9-S-65i-r3.md",
+      "blockers": 0,
+      "independent": true,
+      "headSha": "6623e4ff53b34fdd07590bc127a85e52e80c68cc"
+    },
+    {
+      "round": 4,
+      "path": ".slicekit/reviews/P9-S-65i-r4.md",
+      "blockers": 0,
+      "independent": true,
+      "headSha": "62d5f2044ca5ab346e0de8083ead1074dacf948e"
+    }
+  ],
+  "ci": {
+    "sha": "c3a2a5a6a808b5a16f44973f83dd0182df23096f",
+    "status": "success",
+    "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/46322556421"
+  },
+  "mergedAt": null,
+  "handoff": null,
+  "history": [
+    {
+      "from": "todo",
+      "to": "tests-red",
+      "at": "2026-11-29T18:12:22.737Z",
+      "by": "cli",
+      "evidence": {
+        "commit": "f313ed797dfb5559fae44335c8cedb0f4578758c",
+        "testExit": 1,
+        "tests": [
+          "test/bench-pick.test.js",
+          "test/user-guide.test.js"
+        ],
+        "frozen": [
+          {
+            "file": "test/bench-pick.test.js",
+            "name": "pick lists merged slices with frozen tests and a quick one among them"
+          },
+          {
+            "file": "test/bench-pick.test.js",
+            "name": "a task holds no file of the merged change"
+          },
+          {
+            "file": "test/bench-pick.test.js",
+            "name": "a slice with no frozen tests is never suggested"
+          },
+          {
+            "file": "test/bench-pick.test.js",
+            "name": "pick writes no task list until a person confirms it"
+          },
+          {
+            "file": "test/bench-pick.test.js",
+            "name": "a reviewer task plants one defect from the fixed list and records it"
+          },
+          {
+            "file": "test/bench-pick.test.js",
+            "name": "a fixer task replays a past verdict with a blocker"
+          },
+          {
+            "file": "test/bench-pick.test.js",
+            "name": "a new project with no merged slice gets the built-in pack"
+          },
+          {
+            "file": "test/user-guide.test.js",
+            "name": "the bench command has a page"
+          }
+        ]
+      }
+    },
+    {
+      "from": "tests-red",
+      "to": "building",
+      "at": "2026-11-29T18:12:23.862Z",
+      "by": "cli",
+      "evidence": {}
+    },
+    {
+      "from": "building",
+      "to": "building",
+      "at": "2026-11-29T18:29:38.463Z",
+      "by": "cli",
+      "evidence": {
+        "amendCommit": "8cba3811080fb2f87bf3b63f61900efcba30d28b",
+        "reason": "remove the pending markers: templates/bench/pack/ and docs/guide/commands/bench.md now exist"
+      }
+    },
+    {
+      "from": "building",
+      "to": "draft-pr",
+      "at": "2026-11-29T18:41:04.423Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 240,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/240",
+          "headSha": "9b9a3e43186613d9a4f7c18853b3a7eeb7886890",
+          "title": "[P9/S-65] Task picker"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-11-29T18:46:43.739Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 1,
+          "path": ".slicekit/reviews/P9-S-65-r1.md",
+          "blockers": 0,
+          "independent": false
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "draft-pr",
+      "at": "2026-11-29T19:01:44.221Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 240,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/240",
+          "headSha": "6623e4ff53b34fdd07590bc127a85e52e80c68cc",
+          "title": "[P9/S-65] Task picker"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-11-29T19:05:33.257Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 2,
+          "path": ".slicekit/reviews/P9-S-65-r2.md",
+          "blockers": 0,
+          "independent": false
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "ci-green",
+      "at": "2026-11-29T22:50:38.462Z",
+      "by": "cli",
+      "evidence": {
+        "ci": {
+          "status": "success",
+          "sha": "4b50a069e6bfd4c166aa2805e4d2fe26a9ba23ba",
+          "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/46298924332"
+        }
+      }
+    },
+    {
+      "from": "ci-green",
+      "to": "in-review",
+      "at": "2026-11-29T22:54:54.967Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 3,
+          "path": ".slicekit/reviews/P9-S-65i-r3.md",
+          "blockers": 0,
+          "independent": true
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "draft-pr",
+      "at": "2026-11-29T23:11:43.787Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 240,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/240",
+          "headSha": "62d5f2044ca5ab346e0de8083ead1074dacf948e",
+          "title": "[P9/S-65] Task picker"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-11-29T23:17:57.178Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 4,
+          "path": ".slicekit/reviews/P9-S-65i-r4.md",
+          "blockers": 0,
+          "independent": true
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "ci-green",
+      "at": "2026-11-30T07:32:20.451Z",
+      "by": "cli",
+      "evidence": {
+        "ci": {
+          "status": "success",
+          "sha": "c3a2a5a6a808b5a16f44973f83dd0182df23096f",
+          "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/46322556421"
+        }
+      }
+    },
+    {
+      "from": "ci-green",
+      "to": "ready",
+      "at": "2026-11-30T07:32:23.568Z",
+      "by": "cli",
+      "evidence": {}
+    }
+  ]
+}

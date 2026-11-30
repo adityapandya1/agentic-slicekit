@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { COMMANDS } from '../src/cli/index.js';
 import { PROCEDURES } from '../src/instructions.js';
 import { ALL_RULES } from '../src/check/index.js';
@@ -356,4 +357,30 @@ test('the models command has a page', () => {
   assert.ok(paragraph, 'docs/runbook.md has no paragraph naming the `models` map in `.slicekit/config.json`');
   assert.match(paragraph, /pull request/, `the runbook's models paragraph does not say a change reaches the default branch in a pull request: ${paragraph}`);
   assert.match(paragraph, /default branch/, `the runbook's models paragraph does not name the default branch: ${paragraph}`);
+});
+
+// P9/S-65 (REQ-5.8, REQ-6.2, D-97): `slicekit bench` has its page with a `pick` section, the guide
+// index's Pages section links it, and the web page matches what scripts/guide-html.js writes.
+test('the bench command has a page', () => {
+  const lists = kitLists();
+  assert.ok(lists.commands.includes('bench'), `COMMANDS has no bench: ${lists.commands.join(' ')}`);
+  assert.ok(fs.existsSync(pagePath('commands/bench')), 'docs/guide/commands/bench.md is missing');
+  const page = readPage('commands/bench');
+  const pick = section(page, 'pick');
+  assert.ok(pick, 'docs/guide/commands/bench.md has no ## pick section');
+  const prose = pick.join('\n').replace(/\s+/g, ' ');
+  assert.ok(prose.includes('`slicekit bench pick`'), 'the pick section does not name `slicekit bench pick`');
+  assert.ok(prose.includes('--confirm'), 'the pick section does not name --confirm');
+  assert.ok(prose.includes('benchmark/tasks.json'), 'the pick section does not say where the confirmed list is written');
+  assert.match(prose, /frozen tests/, 'the pick section does not say a task comes from a slice with frozen tests');
+  assert.match(prose, /built-in pack/, 'the pick section does not name the built-in pack');
+
+  const index = fs.readFileSync(path.join(GUIDE, 'README.md'), 'utf8').replace(/\r\n/g, '\n');
+  const pages = (section(index, 'Pages') ?? []).join('\n');
+  assert.ok(pages.includes('](commands/bench.md)') || pages.includes('](./commands/bench.md)'), 'the Pages section does not link commands/bench.md');
+
+  // The web page is the one the script writes from the pages.
+  const kitRoot = fileURLToPath(new URL('../', import.meta.url));
+  const r = spawnSync(process.execPath, [path.join(kitRoot, 'scripts', 'guide-html.js'), '--check'], { cwd: kitRoot, encoding: 'utf8' });
+  assert.equal(r.status, 0, `node scripts/guide-html.js --check: ${r.stdout}${r.stderr}`);
 });

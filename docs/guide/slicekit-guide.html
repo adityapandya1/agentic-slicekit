@@ -186,6 +186,7 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
       <ol>
         <li><a href="#commands-audit"><code>slicekit audit</code></a></li>
         <li><a href="#commands-baseline"><code>slicekit baseline</code></a></li>
+        <li><a href="#commands-bench"><code>slicekit bench</code></a></li>
         <li><a href="#commands-branch"><code>slicekit branch</code></a></li>
         <li><a href="#commands-brief"><code>slicekit brief</code></a></li>
         <li><a href="#commands-build"><code>slicekit build</code></a></li>
@@ -323,6 +324,10 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
   <div class="group" id="maintenance">
     <h3>Maintenance</h3>
     <p>The slices' state, the ratchet baselines and the session journal: <a href="#commands-status"><code>status</code></a>, <a href="#commands-state"><code>state</code></a>, <a href="#commands-baseline"><code>baseline</code></a> and <a href="#commands-journal"><code>journal</code></a>.</p>
+  </div>
+  <div class="group" id="model-benchmark">
+    <h3>Model benchmark</h3>
+    <p><a href="#commands-bench"><code>bench pick</code></a> suggests the tasks a model benchmark runs; a person confirms the list with <code>--confirm</code>.</p>
   </div>
   <div class="group" id="ops-and-audit">
     <h3>Ops and audit</h3>
@@ -709,6 +714,44 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
     <h5 id="commands-baseline--example">Example</h5>
     <pre class="ex"><span class="p">$ </span>slicekit baseline update
 <span class="o">baseline style docs/spec/refunds.md: 4 → 2</span></pre>
+    <p class="back"><a href="#toc">Back to the guide</a></p>
+  </section>
+
+  <section id="commands-bench" class="cmd" data-page="commands/bench.md">
+    <header><h4><code>slicekit bench</code></h4></header>
+    <p class="sum">Picks the tasks a model benchmark runs each agent's model on.</p>
+    <h5 id="commands-bench--usage">Usage</h5>
+    <pre class="syn"><span class="l">slicekit bench pick [--confirm]</span></pre>
+    <h5 id="commands-bench--pick">pick</h5>
+    <p><code>slicekit bench pick</code> suggests tasks from the merged slices that have frozen tests and prints one per line as <code>&lt;task id&gt; &lt;agent&gt; &lt;slice&gt; &lt;lane&gt;</code>. The lane is <code>code</code> or <code>quick</code>. A slice with no frozen tests, or whose red commit or merged head the repository does not hold, is never suggested. The list covers each agent the project has (the files under <code>.claude/agents/</code>) and both lanes when both have merged slices.</p>
+    <p>A task holds the slice file, the files at the slice's red commit and its frozen tests. The merged change, each file the slice changed between its red commit and the head its pull request merged, is kept apart as the hidden reference answer; no task's files hold it.</p>
+    <div class="tw"><table class="cols-2">
+      <thead><tr><th>Agent</th><th>What the task holds besides that</th></tr></thead>
+      <tbody>
+        <tr><td>developer</td><td>nothing more: the agent writes the code</td></tr>
+        <tr><td>reviewer, auditor, ops</td><td>the merged change to judge, with one defect planted or none, and which defect with the seed that chose it</td></tr>
+        <tr><td>fixer</td><td>a past verdict with a blocker, and the files at the head that verdict judged</td></tr>
+        <tr><td>designer</td><td>in a fullstack project only: a screen of the merged change with one design rule broken, or none</td></tr>
+      </tbody>
+    </table></div>
+    <p>The planted defect is one of <code>off-by-one</code> (a boundary off by one), <code>negated-condition</code>, <code>removed-check</code> and <code>swallowed-error</code>. The seed is a hash of the task ID, so the same project gets the same defects on every run. When two or more of the reviewer's tasks, or of the auditor's, have a place for a defect, the last of them has none planted, to count false alarms; a change with no place for one, such as a quick-lane document, has none either.</p>
+    <p><code>slicekit bench pick</code> writes nothing. A person reads the list first; <code>slicekit bench pick --confirm</code> then writes it to <code>&lt;docsRoot&gt;/benchmark/tasks.json</code>, which the runner reads. That file names each task's commit, frozen tests, reference files and planted defect; the runner reads the files with git.</p>
+    <p>A project with no merged slice with frozen tests gets the built-in pack under <code>templates/bench/pack/</code> instead, made from <code>examples/backend</code>: for each of its slices, the slice file, the files before its code and its tests, and the reference answer. The pack has no fixer or designer task, and its auditor task has none planted.</p>
+    <h5 id="commands-bench--what-it-reads-and-writes">What it reads and writes</h5>
+    <p>Reads the config, the slice files, the state files under <code>.slicekit/state/</code>, the verdict files and git. With <code>--confirm</code> it writes <code>&lt;docsRoot&gt;/benchmark/tasks.json</code> and no other file. It commits nothing.</p>
+    <h5 id="commands-bench--exit-codes">Exit codes</h5>
+    <ul class="exits">
+      <li><b>0</b><span>the list is printed, and with <code>--confirm</code> written</span></li>
+      <li><b>2</b><span>bad usage or a config problem</span></li>
+    </ul>
+    <h5 id="commands-bench--example">Example</h5>
+    <pre class="ex"><span class="p">$ </span>npx slicekit bench pick
+<span class="o">P1-S-01-developer developer P1/S-01 code</span>
+<span class="o">P1-S-01-reviewer reviewer P1/S-01 code</span>
+<span class="o">P1-S-01-auditor auditor P1/S-01 code</span>
+<span class="o">P1-S-01-ops ops P1/S-01 code</span>
+<span class="o">4 tasks from the built-in pack (templates/bench/pack/, made from examples/backend): the project has no merged slice with frozen tests</span>
+<span class="o">nothing written; once a person has read the list, slicekit bench pick --confirm writes it to docs/benchmark/tasks.json</span></pre>
     <p class="back"><a href="#toc">Back to the guide</a></p>
   </section>
 

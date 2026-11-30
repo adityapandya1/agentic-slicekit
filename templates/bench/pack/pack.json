@@ -1,0 +1,15 @@
+{
+  "source": "examples/backend",
+  "slices": [
+    {
+      "slice": "P1/S-01",
+      "dir": "P1-S-01",
+      "lane": "code",
+      "sliceFile": "docs/phases/P1-greeting/S-01-greet.md",
+      "tests": [
+        { "file": "test/greet.test.js", "name": "greets a name" },
+        { "file": "test/greet-empty.test.js", "name": "refuses an empty name" }
+      ]
+    }
+  ]
+}
