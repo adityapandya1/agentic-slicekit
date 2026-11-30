@@ -20,7 +20,7 @@ Spec: `docs/spec/`. Decisions: `docs/decisions.md`. Slice files: `docs/phases/`.
 | Slice | Name | Group | Slice file | Status |
 |---|---|---|---|---|
 | S-64 | Models per role | A | [S-64-models-per-role.md](docs/phases/P9-model-benchmark/S-64-models-per-role.md) | Done |
-| S-65 | Task picker | B | [S-65-task-picker.md](docs/phases/P9-model-benchmark/S-65-task-picker.md) | Todo |
+| S-65 | Task picker | B | [S-65-task-picker.md](docs/phases/P9-model-benchmark/S-65-task-picker.md) | Done |
 | S-66 | Runner | C | [S-66-runner.md](docs/phases/P9-model-benchmark/S-66-runner.md) | Todo |
 | S-67 | Scorer | D | [S-67-scorer.md](docs/phases/P9-model-benchmark/S-67-scorer.md) | Todo |
 | S-68 | Report | E | [S-68-report.md](docs/phases/P9-model-benchmark/S-68-report.md) | Todo |
@@ -29,6 +29,6 @@ Spec: `docs/spec/`. Decisions: `docs/decisions.md`. Slice files: `docs/phases/`.
 
 **Order:** G; A; B; C; D; E; F
 
-S-70 (G) runs first, alone: it fixes the issues open at the start of the phase and rewrites `docs/guide/slicekit-guide.html` through the intake, specify and branch pages. The six benchmark slices then run one after another. Each adds or changes a command and its guide page, so each rewrites `docs/guide/slicekit-guide.html`, and S-65 to S-69 all change `src/cli/bench.js`. Each also needs the one before it: the runner runs the picker's tasks, the scorer scores the runner's trials, the report reads the scored run files, and the check runs the runner and regenerates the report. S-64 (A) comes first because it adds the config keys' validation that S-66 and S-69 extend. <!-- slicekit:pending P9/S-65 -->
+S-70 (G) runs first, alone: it fixes the issues open at the start of the phase and rewrites `docs/guide/slicekit-guide.html` through the intake, specify and branch pages. The six benchmark slices then run one after another. Each adds or changes a command and its guide page, so each rewrites `docs/guide/slicekit-guide.html`, and S-65 to S-69 all change `src/cli/bench.js`. Each also needs the one before it: the runner runs the picker's tasks, the scorer scores the runner's trials, the report reads the scored run files, and the check runs the runner and regenerates the report. S-64 (A) comes first because it adds the config keys' validation that S-66 and S-69 extend.
 
 <!-- slicekit:generated:end -->
