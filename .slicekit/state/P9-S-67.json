@@ -1,0 +1,276 @@
+{
+  "slice": "P9/S-67",
+  "state": "ready",
+  "branch": null,
+  "pr": {
+    "number": 250,
+    "url": "https://github.com/adityapandya1/agentic-slicekit/pull/250",
+    "headSha": "52818817c2d39b725f07bebc4b594802dabec50d"
+  },
+  "redCommit": "22c77fbeec436973108010e65b822e9c421a0974",
+  "frozenTests": [
+    {
+      "file": "test/bench-score.test.js",
+      "name": "a trial records time tokens cost turns and the reviews needed"
+    },
+    {
+      "file": "test/bench-score.test.js",
+      "name": "a developer trial whose result passes the frozen tests passes"
+    },
+    {
+      "file": "test/bench-score.test.js",
+      "name": "a developer trial that edits a frozen test fails and names the test"
+    },
+    {
+      "file": "test/bench-score.test.js",
+      "name": "a test-writing trial whose tests pass at the red commit fails"
+    },
+    {
+      "file": "test/bench-score.test.js",
+      "name": "a reviewer finding on a task with none planted counts as a false alarm"
+    },
+    {
+      "file": "test/bench-score.test.js",
+      "name": "a fixer trial that changes a file outside the finding fails"
+    },
+    {
+      "file": "test/bench-score.test.js",
+      "name": "an ops trial that names the planted defect's slice and file passes"
+    },
+    {
+      "file": "test/bench-score.test.js",
+      "name": "a designer trial outside a fullstack project is refused"
+    }
+  ],
+  "unfrozen": [],
+  "verdicts": [
+    {
+      "round": 1,
+      "path": ".slicekit/reviews/P9-S-67-r1.md",
+      "blockers": 0,
+      "independent": false,
+      "headSha": "cea6a59e685c032968790dc0cea0532f3b4f4fa3"
+    },
+    {
+      "round": 2,
+      "path": ".slicekit/reviews/P9-S-67-r2.md",
+      "blockers": 0,
+      "independent": false,
+      "headSha": "5c1da702c92e8981bdbda4a74c91fddeda11f18b"
+    },
+    {
+      "round": 3,
+      "path": ".slicekit/reviews/P9-S-67i-r3.md",
+      "blockers": 0,
+      "independent": true,
+      "headSha": "5c1da702c92e8981bdbda4a74c91fddeda11f18b"
+    },
+    {
+      "round": 4,
+      "path": ".slicekit/reviews/P9-S-67i-r4.md",
+      "blockers": 0,
+      "independent": true,
+      "headSha": "52818817c2d39b725f07bebc4b594802dabec50d"
+    }
+  ],
+  "ci": {
+    "sha": "bba07a25496a3663d646debb5f8e364a69d9810a",
+    "status": "success",
+    "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/46700910403"
+  },
+  "mergedAt": null,
+  "handoff": null,
+  "history": [
+    {
+      "from": "todo",
+      "to": "tests-red",
+      "at": "2026-11-30T13:20:19.954Z",
+      "by": "cli",
+      "evidence": {
+        "commit": "22c77fbeec436973108010e65b822e9c421a0974",
+        "testExit": 1,
+        "tests": [
+          "test/bench-score.test.js"
+        ],
+        "frozen": [
+          {
+            "file": "test/bench-score.test.js",
+            "name": "a trial records time tokens cost turns and the reviews needed"
+          },
+          {
+            "file": "test/bench-score.test.js",
+            "name": "a developer trial whose result passes the frozen tests passes"
+          },
+          {
+            "file": "test/bench-score.test.js",
+            "name": "a developer trial that edits a frozen test fails and names the test"
+          },
+          {
+            "file": "test/bench-score.test.js",
+            "name": "a test-writing trial whose tests pass at the red commit fails"
+          },
+          {
+            "file": "test/bench-score.test.js",
+            "name": "a reviewer finding on a task with none planted counts as a false alarm"
+          },
+          {
+            "file": "test/bench-score.test.js",
+            "name": "a fixer trial that changes a file outside the finding fails"
+          },
+          {
+            "file": "test/bench-score.test.js",
+            "name": "an ops trial that names the planted defect's slice and file passes"
+          },
+          {
+            "file": "test/bench-score.test.js",
+            "name": "a designer trial outside a fullstack project is refused"
+          }
+        ]
+      }
+    },
+    {
+      "from": "tests-red",
+      "to": "building",
+      "at": "2026-11-30T13:20:20.405Z",
+      "by": "cli",
+      "evidence": {}
+    },
+    {
+      "from": "building",
+      "to": "draft-pr",
+      "at": "2026-11-30T13:40:29.116Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 250,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/250",
+          "headSha": "cea6a59e685c032968790dc0cea0532f3b4f4fa3",
+          "title": "[P9/S-67] Scorer"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-11-30T13:47:26.245Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 1,
+          "path": ".slicekit/reviews/P9-S-67-r1.md",
+          "blockers": 0,
+          "independent": false
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "draft-pr",
+      "at": "2026-11-30T14:06:51.549Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 250,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/250",
+          "headSha": "5c1da702c92e8981bdbda4a74c91fddeda11f18b",
+          "title": "[P9/S-67] Scorer"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-11-30T14:17:46.183Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 2,
+          "path": ".slicekit/reviews/P9-S-67-r2.md",
+          "blockers": 0,
+          "independent": false
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "ci-green",
+      "at": "2026-12-01T16:37:25.634Z",
+      "by": "cli",
+      "evidence": {
+        "ci": {
+          "status": "success",
+          "sha": "def813ac6d80dd406bd7012b491280880bf7b364",
+          "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/46437396068"
+        }
+      }
+    },
+    {
+      "from": "ci-green",
+      "to": "in-review",
+      "at": "2026-12-01T16:44:27.013Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 3,
+          "path": ".slicekit/reviews/P9-S-67i-r3.md",
+          "blockers": 0,
+          "independent": true
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "draft-pr",
+      "at": "2026-12-01T17:08:02.267Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 250,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/250",
+          "headSha": "52818817c2d39b725f07bebc4b594802dabec50d",
+          "title": "[P9/S-67] Scorer"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-12-01T17:14:50.556Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 4,
+          "path": ".slicekit/reviews/P9-S-67i-r4.md",
+          "blockers": 0,
+          "independent": true
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "ci-green",
+      "at": "2026-12-01T17:32:48.097Z",
+      "by": "cli",
+      "evidence": {
+        "ci": {
+          "status": "success",
+          "sha": "bba07a25496a3663d646debb5f8e364a69d9810a",
+          "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/46700910403"
+        }
+      }
+    },
+    {
+      "from": "ci-green",
+      "to": "ready",
+      "at": "2026-12-01T17:32:54.780Z",
+      "by": "cli",
+      "evidence": {}
+    }
+  ]
+}

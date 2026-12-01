@@ -534,3 +534,70 @@ test('a trial folder holds no .claude entry', () => {
   assert.ok(trials[0].files.includes('.slicekit/config.json'), 'the trial folder holds the project files');
   assert.ok(!trials[0].files.some((f) => f.split('/')[0].toLowerCase() === '.claude'), trials[0].files.join(', '));
 });
+
+// P9/S-67 (REQ-6.4): each trial's record in the run file holds its score, written before the
+// trial's folder is removed.
+test('a run with the stand-in writes a score into each trial of the run file', () => {
+  const p = project({ bench: { cap: 100, trials: 2 } });
+  const r = bench(p, ['--models', 'sonnet', '--yes']);
+  assert.equal(r.code, 0, said(r));
+  const record = onlyRunFile(p.root);
+  assert.equal(record.trials.length, 2);
+  for (const t of record.trials) {
+    assert.equal(typeof t.score?.passed, 'boolean', JSON.stringify(t));
+    assert.equal(t.score.durationMs, t.durationMs);
+    assert.equal(t.score.tokens, t.tokens);
+    assert.equal(t.score.costUsd, t.costUsd);
+    assert.equal(t.score.turns, t.turns);
+    // The stand-in writes no code, so the developer trial fails and says why.
+    assert.equal(t.score.passed, false);
+    assert.equal(typeof t.score.reason, 'string');
+    assert.equal(t.result, undefined, 'the agent text is not kept in the run file');
+  }
+});
+
+// Review r3, H-6: the pack's auditor task alone, in a project whose config is edited by edit(cfg).
+function auditorProject(edit) {
+  const p = projectWrapped({ bench: { cap: 100, trials: 1 } }, edit);
+  const pick = runCli(['bench', 'pick', '--confirm'], { cwd: p.root, env: p.env });
+  assert.equal(pick.code, 0, pick.stderr);
+  const tasks = readJson(p.root, TASKS_JSON);
+  tasks.tasks = tasks.tasks.filter((t) => t.agent === 'auditor');
+  assert.equal(tasks.tasks.length, 1, 'the pack has an auditor task');
+  writeJson(p.root, TASKS_JSON, tasks);
+  return p;
+}
+
+// Review r3, H-6: an auditor may run `<cli> gaps add` through Bash and nothing else, not the
+// project's test command.
+test('an auditor trial runs with the gaps add rule as its only Bash rule', () => {
+  const CLI = 'node tools/slicekit.js';
+  const p = auditorProject((cfg) => {
+    cfg.commands.test = 'node --test test/';
+    cfg.cli = CLI;
+  });
+  const r = bench(p, ['--models', 'sonnet', '--yes']);
+  assert.equal(r.code, 0, said(r));
+  const trials = trialRuns(p.log);
+  assert.equal(trials.length, 1, 'one auditor trial');
+  const tools = after(trials[0].argv, '--allowedTools');
+  assert.deepEqual(tools.filter((a) => a.startsWith('Bash')), [`Bash(${CLI} gaps add:*)`]);
+  assert.deepEqual(tools, ['Read', 'Grep', 'Glob', `Bash(${CLI} gaps add:*)`]);
+});
+
+// Review r3, H-6: on Windows `claude` is a .cmd run through cmd.exe, which would change a double
+// quote or a percent sign in the auditor's tool rule, so the run is refused before any trial.
+test('on Windows a cli holding a double quote or a percent sign is refused before any trial', { skip: process.platform !== 'win32' && 'cmd.exe runs the claude .cmd only on Windows' }, () => {
+  for (const cli of ['slicekit "x"', 'slicekit %PATH%']) {
+    const p = auditorProject((cfg) => {
+      cfg.commands.test = 'node --test test/';
+      cfg.cli = cli;
+    });
+    const r = bench(p, ['--models', 'sonnet', '--yes']);
+    assert.equal(r.code, 1, said(r));
+    assert.match(r.stderr, /cmd\.exe/, said(r));
+    assert.ok(r.stderr.includes(`Bash(${cli} gaps add:*)`), said(r));
+    assert.equal(calls(p.log).length, 0, 'no claude run started, not even the version check');
+    assert.deepEqual(runFiles(p.root), [], 'no run file written');
+  }
+});

@@ -6,7 +6,8 @@
 // `slicekit bench run --models <id,…> [--yes]` (REQ-6.3, REQ-6.5, D-112, D-114, D-125): runs each
 // confirmed task with each model, bench.trials times. Refused with no bench.cap; prints the estimate
 // and the cap and starts nothing without --yes; refuses a model Claude Code cannot run before any
-// trial; stops at the cap, listing the trials not run in the run file.
+// trial; stops at the cap, listing the trials not run in the run file. Each trial is scored
+// (src/bench/score.js, REQ-6.4) and its score written into its record in the run file.
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { ConfigError, loadConfig } from '../config.js';
@@ -15,6 +16,7 @@ import { packTasks, PACK_PATH } from '../bench/pack.js';
 import { projectAgents, suggestTasks, taskRecord } from '../bench/tasks.js';
 import { capOf, estimate, NO_CAP, timeoutOf, trialsOf, usd } from '../bench/cap.js';
 import { claudeVersion, MODEL_ID, probeModel, runTrial, shellUnsafe, trialPermissionArgs } from '../bench/claude.js';
+import { ScoreError, scoreTrial, unscored } from '../bench/score.js';
 import { BenchError, makeTrialFolder, removeFolders, planTrials, readConfirmed, runFileName, taskFiles, trialPrompt, writeRunFile } from '../bench/run.js';
 
 const USAGE = 'bench pick [--confirm] | bench run --models <id,…> [--yes]';
@@ -120,10 +122,10 @@ async function benchRun(root, cfg, values, io) {
 
   // Review r1, H-1: each agent's permission mode and tools. On Windows the .cmd runs through cmd.exe,
   // which would change a test command holding a double quote or a percent sign.
-  const permissions = new Map(tasks.map((t) => [t.agent, trialPermissionArgs(t.agent, cfg.commands?.test)]));
+  const permissions = new Map(tasks.map((t) => [t.agent, trialPermissionArgs(t.agent, cfg.commands?.test, cfg.cli)]));
   const unsafe = shellUnsafe([...permissions.values()].flat(), env);
   if (unsafe !== null) {
-    io.stderr(`slicekit: the trial tool rule ${unsafe} cannot be passed through cmd.exe: commands.test holds a double quote or a percent sign\n`);
+    io.stderr(`slicekit: the trial tool rule ${unsafe} cannot be passed through cmd.exe: commands.test or cli holds a double quote or a percent sign\n`);
     return 1;
   }
   // Review r1, H-2: every run is killed past bench.timeout minutes.
@@ -187,10 +189,22 @@ async function benchRun(root, cfg, values, io) {
         r.costUsd = null;
         timedOut = `${p.task.id} ${r.model ?? model} trial ${p.trial}`;
       } else spent += r.costUsd;
-      trials.push({ task: p.task.id, agent: p.agent, model: r.model ?? model, given: p.model, trial: p.trial, ...omit(r, 'model') });
+      const entry = { task: p.task.id, agent: p.agent, model: r.model ?? model, given: p.model, trial: p.trial, ...omit(omit(r, 'model'), 'result') };
+      // P9/S-67 (REQ-6.4): the trial is scored in its folder before the folder is removed. The
+      // review after the task and the fixer's re-check count toward the spend.
+      try {
+        entry.score = await scoreTrial(root, cfg, p.task, entry, { folder, result: r.result ?? '', env });
+      } catch (e) {
+        if (!(e instanceof ScoreError)) throw e;
+        // Review r1, H-5: a trial that cannot be scored keeps its time, tokens, cost and turns.
+        entry.score = unscored(entry, e.message);
+      }
+      if (typeof entry.score.reviews?.costUsd === 'number') spent += entry.score.reviews.costUsd;
+      trials.push(entry);
       const how = r.timedOut ? `killed after ${minutes} minutes` : r.isError ? `failed, exit ${r.exitCode}` : 'ran';
       const cost = r.costUsd === null ? 'cost unknown' : usd(r.costUsd);
-      io.stdout(`${p.task.id} ${r.model ?? model} trial ${p.trial}: ${how}, ${cost}, ${r.turns} turns\n`);
+      const scored = entry.score.passed ? 'passed' : `failed: ${entry.score.reason}`;
+      io.stdout(`${p.task.id} ${r.model ?? model} trial ${p.trial}: ${how}, ${cost}, ${r.turns} turns, ${scored}\n`);
       // Written after each trial, so the spend so far is on disk if the run stops.
       file = writeRunFile(root, cfg, record(), { secrets, name });
     }

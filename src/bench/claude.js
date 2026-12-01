@@ -26,10 +26,15 @@ export function claudeProgram(env = process.env) {
 
 // The tools a trial's agent may use, as --allowedTools rules. A judging agent only reads; a
 // developer or fixer also edits and writes, and runs the project's own test command (commands.test)
-// through Bash, and nothing else through it.
+// through Bash, and nothing else through it. P9/S-67 review r1, H-2: an auditor also runs
+// `<cli> gaps add` (cli the project's config `cli`) to record its gaps, and nothing else through Bash.
 export const READ_TOOLS = ['Read', 'Grep', 'Glob'];
 const WRITERS = ['developer', 'fixer'];
-export function trialTools(agent, testCommand) {
+export function trialTools(agent, testCommand, cli = 'slicekit') {
+  if (agent === 'auditor') {
+    const program = String(cli ?? '').trim() || 'slicekit';
+    return [...READ_TOOLS, `Bash(${program} gaps add:*)`];
+  }
   if (!WRITERS.includes(agent)) return [...READ_TOOLS];
   const tools = [...READ_TOOLS, 'Edit', 'Write'];
   const command = String(testCommand ?? '').trim();
@@ -39,8 +44,8 @@ export function trialTools(agent, testCommand) {
 
 // The flags a trial adds to `claude -p`: the permission mode and the allowed tools, last, since
 // --allowedTools takes every argument after it.
-export function trialPermissionArgs(agent, testCommand) {
-  return ['--permission-mode', 'acceptEdits', '--allowedTools', ...trialTools(agent, testCommand)];
+export function trialPermissionArgs(agent, testCommand, cli) {
+  return ['--permission-mode', 'acceptEdits', '--allowedTools', ...trialTools(agent, testCommand, cli)];
 }
 
 const viaShell = (program) => process.platform === 'win32' && !/\.exe$/i.test(program);
@@ -197,6 +202,8 @@ export function parseRun(r, given) {
     exitCode: r.code,
     isError: isError || r.timedOut === true,
     timedOut: r.timedOut === true,
+    // The agent's final text, which the scorer reads (P9/S-67); the run file does not keep it.
+    result: typeof json?.result === 'string' ? json.result : null,
     error: r.timedOut
       ? `killed after the timeout of ${Math.round((r.timeoutMs ?? 0) / 60000)} minutes`
       : isError

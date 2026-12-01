@@ -38,10 +38,11 @@ A trial runs with `--permission-mode acceptEdits` and an `--allowedTools` list s
 
 | Agent | Allowed tools |
 |---|---|
-| reviewer, auditor, ops, designer | `Read`, `Grep`, `Glob` |
+| reviewer, ops, designer | `Read`, `Grep`, `Glob` |
+| auditor | `Read`, `Grep`, `Glob`, and `Bash(<cli> gaps add:*)`: Bash only to record a gap with `gaps add`, `<cli>` being `cli` in `.slicekit/config.json` |
 | developer, fixer | `Read`, `Grep`, `Glob`, `Edit`, `Write`, and `Bash(<commands.test>:*)`: Bash only for the project's own test command from `commands.test` in `.slicekit/config.json`; with none set, no Bash |
 
-The model check runs with no tools. On Windows, where `claude` is a `.cmd` run through `cmd.exe`, a run whose `commands.test` holds a double quote or a percent sign is refused before any trial.
+The model check runs with no tools. On Windows, where `claude` is a `.cmd` run through `cmd.exe`, a run whose `commands.test` or `cli` holds a double quote or a percent sign is refused before any trial.
 
 What it may spend:
 
@@ -58,11 +59,29 @@ The run file, `<docsRoot>/benchmark/runs/<start time>.json`, records the output 
 
 On a person's machine a trial uses Claude Code's own login, so the run takes `ANTHROPIC_API_KEY` out of the trial's environment. With `CI` set it leaves the key in, since in CI the key is how Claude Code logs in.
 
+## How each trial is scored
+
+After each trial, and before its folder is removed, the run scores it and writes the score into the trial's record in the run file, as `score`. Every score holds `passed`, the `reason` when it failed, the trial's time, tokens, cost and turns, and `reviews`. A trial killed at `bench.timeout`, or whose run exited with an error, fails without further checks. A trial whose scoring is refused, such as a designer trial outside a fullstack project, fails with the refusal as its reason and still holds its time, tokens, cost and turns.
+
+| Agent | Passes when |
+|---|---|
+| developer | the frozen tests pass in the trial's folder, run with `commands.test`, and no frozen test changed. Each frozen test is compared by its name; a changed one fails the trial and is named in `changedTests` and in the reason |
+| developer, writing tests (a task of kind `tests`) | its tests fail on the files at the red commit and pass with the reference answer laid over them |
+| reviewer | its verdict has a finding on the planted defect's file within 2 lines of it. On a task with none planted, each finding is counted in `falseAlarms` and the trial fails |
+| auditor | a gap row it wrote with `gaps add` to the gaps file in its folder names the planted defect's file. Its task tells it to record each gap with `<cli> gaps add --class <class> --where <file>:<line> --what <text>` and to name each gap in its reply as well. Only when it wrote no gaps file is its final reply read instead, for a findings table or gaps rows. `read` says which was read: `gaps file` or `reply`. False alarms are counted as for the reviewer |
+| fixer | the frozen tests pass, a reviewer re-check finds the replayed blocker gone, and no file outside the files the blocker names changed. Each file changed outside is named in `outside` |
+| ops | its report names the slice and the file of the planted defect, and the trial changed no file. An action the report proposes for someone else to take, such as one marked `(on-call)`, is no change of its own |
+| designer | in a fullstack project only: a finding of its verdict names both the screen's file and the broken rule, the `alt` or `aria-label` attribute removed from it (recorded in `rule`). A reply that names the file alone does not find it. False alarms on an unbroken screen are counted. A designer trial in any other project is refused |
+
+brief, intake, specify, plan and the step runner are not benchmarked and have no scorer.
+
+Coding work (developer and fixer) also records `tests`, the frozen tests' result, and `check.findings`, the count of findings `slicekit check` reports in a copy of the trial's folder; a folder with no `.slicekit/config.json`, such as a built-in pack task's, is checked with the project's config. It also records `reviews.blockers`, the reviews needed after the task: one Claude Code run of the reviewer on the trial's result, on the reviewer's model (`models.reviewer`, else the model in `.claude/agents/reviewer.md`, else `sonnet`), counting the blockers its verdict raises. A fixer's re-check is its review. A result whose frozen tests fail is not reviewed. The review's cost counts toward `bench.cap`. A trial that is not reviewed has `reviews.blockers` null and the reason in `reviews.skipped`; for a reviewer, auditor, ops or designer trial that reason is `not coding work`.
+
 ## What it reads and writes
 
 `pick` reads the config, the slice files, the state files under `.slicekit/state/`, the verdict files and git. With `--confirm` it writes `<docsRoot>/benchmark/tasks.json` and no other file.
 
-`run` reads the config, `<docsRoot>/benchmark/tasks.json`, the earlier run files, the agent files under `.claude/agents/` and git. It writes its run file under `<docsRoot>/benchmark/runs/` and its trial folders under the system's temporary folder, and no other file. It removes each trial folder once the run file is written, and each model-check folder after its check. The run file is committed, so it holds no local absolute path: a path inside the project, the home folder or the temporary folder is written as `<project>`, `~` or `<tmp>`.
+`run` reads the config, `<docsRoot>/benchmark/tasks.json`, the earlier run files, the agent files under `.claude/agents/` and git. It writes its run file under `<docsRoot>/benchmark/runs/` and its trial folders, and the copies it scores them in, under the system's temporary folder, and no other file. It removes each trial folder once the run file is written, and each model-check folder after its check. The run file is committed, so it holds no local absolute path: a path inside the project, the home folder or the temporary folder is written as `<project>`, `~` or `<tmp>`.
 
 Neither commits anything.
 
@@ -71,7 +90,7 @@ Neither commits anything.
 | Exit | Meaning |
 |---|---|
 | 0 | `pick`: the list is printed, and with `--confirm` written. `run`: the estimate is printed, or with `--yes` the run file is written |
-| 1 | `run` refused: no `bench.cap`, no confirmed task, Claude Code not found, a model Claude Code cannot run, or on Windows a `commands.test` that `cmd.exe` would change |
+| 1 | `run` refused: no `bench.cap`, no confirmed task, Claude Code not found, a model Claude Code cannot run, or on Windows a `commands.test` or `cli` that `cmd.exe` would change |
 | 2 | bad usage or a config problem |
 
 ## Example

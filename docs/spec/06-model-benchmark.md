@@ -89,7 +89,7 @@ it is scored THEN the trial counts as failed and its record names the changed te
 
 Cites: D-110, D-113, D-116, D-118, D-127, D-128, D-129, `../intake/2026-11-28-model-benchmark.md`.
 
-Enforced by: `test/bench-score.test.js`. <!-- slicekit:pending P9/S-67 -->
+Enforced by: `test/bench-score.test.js`.
 
 ## REQ-6.5 What a run may spend
 
