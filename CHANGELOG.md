@@ -2,6 +2,10 @@
 
 Each version of slicekit on npm, newest first. A 0.x version may change how a command works.
 
+## 0.8.5
+
+- P9/S-67 Scorer (#250)
+
 ## 0.8.4
 
 - P9/S-66 Runner (#244)
