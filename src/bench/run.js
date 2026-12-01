@@ -125,13 +125,18 @@ const WORK = {
       : `Write the code that makes these tests pass, changing no test:\n${(t.tests ?? []).map((x) => `- ${x.file}${x.name ? ` » ${x.name}` : ''}`).join('\n')}`,
   fixer: (t) => `Fix the blocker the verdict ${t.verdict?.path ?? ''} names, changing no frozen test.`,
   reviewer: () => 'Review the change in this folder. Report each defect with its file and line, or say there is none.',
-  auditor: () => 'Audit the change in this folder against its slice file. Report each finding with its file and line, or say there is none.',
+  // P9/S-67 review r3: the auditor records each gap with `<cli> gaps add`, which the scorer reads
+  // first, and names it in its reply as well.
+  auditor: (t, cfg) => {
+    const cli = String(cfg?.cli ?? '').trim() || 'slicekit';
+    return `Audit the change in this folder against its slice file. Record each gap with \`${cli} gaps add --class <class> --where <file>:<line> --what <text>\`, <class> one of missing, unsupported, contradiction, unknown, unrequested, and also name each gap in your reply with its file and line. With no gap, record none and say there is none.`;
+  },
   ops: () => 'Check the change in this folder for what would fail in production. Report each finding with its file and line, or say there is none.',
   designer: () => 'Review the screens in this folder against the design rules. Report each break with its file, or say there is none.',
 };
 
 export function trialPrompt(root, cfg, task) {
-  const work = (WORK[task.agent] ?? WORK.reviewer)(task);
+  const work = (WORK[task.agent] ?? WORK.reviewer)(task, cfg);
   return `${agentBrief(root, cfg, task.agent)}\n\n## Task ${task.id}\n\nThe slice file is ${task.sliceFile}.\n\n${work}\n`;
 }
 

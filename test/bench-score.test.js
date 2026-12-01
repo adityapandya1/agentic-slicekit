@@ -476,6 +476,22 @@ test('an auditor trial whose gaps file names the planted defect finds it, and on
   assert.match(missed.reason, /read the reply/);
 });
 
+// Review r3, H-7: a test-writing trial whose tests import the code the slice adds fail on the
+// files at the red commit and pass with the reference answer laid over them, so it passes.
+test('a test-writing trial whose tests fail on the red files and pass on the reference answer passes', async () => {
+  const p = project();
+  const t = task(p, 'developer', { id: 'P1-S-01-developer-tests-pass', kind: 'tests' });
+  const folder = trialFolder(p, t, { [TEST_FILE]: GREET_TEST });
+  const { env } = standIn(APPROVE(p));
+
+  const score = await scoreTrial(p.root, p.cfg, t, DEV_TRIAL(t, 'developer'), { folder, result: 'done', env });
+
+  assert.equal(score.tests.red, false, 'the tests fail on the files at the red commit');
+  assert.equal(score.tests.reference, true, 'the tests pass with the reference answer');
+  assert.equal(score.passed, true, score.reason);
+  assert.equal(score.reason, null);
+});
+
 // A fullstack project whose merged change holds a screen with a labelled image. Returns
 // { root, cfg, red, head }.
 let screens = null;
