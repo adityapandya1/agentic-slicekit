@@ -1,0 +1,79 @@
+{
+  "slice": "P9/S-68",
+  "state": "tests-red",
+  "branch": null,
+  "pr": null,
+  "redCommit": "df599ff4cdc4376e8af64c338c9453f036663817",
+  "frozenTests": [
+    {
+      "file": "test/bench-report.test.js",
+      "name": "the report has one matrix per agent with a row per model and every column"
+    },
+    {
+      "file": "test/bench-report.test.js",
+      "name": "with one task the report names no suggested model and says there were too few tasks to tell"
+    },
+    {
+      "file": "test/bench-report.test.js",
+      "name": "the cheapest model whose interval overlaps the best is suggested"
+    },
+    {
+      "file": "test/bench-report.test.js",
+      "name": "a model whose interval lies wholly below the best is not suggested"
+    },
+    {
+      "file": "test/bench-report.test.js",
+      "name": "the same run files give the same report"
+    },
+    {
+      "file": "test/bench-report.test.js",
+      "name": "the report tells the person to set the models in a pull request"
+    }
+  ],
+  "unfrozen": [],
+  "verdicts": [],
+  "ci": null,
+  "mergedAt": null,
+  "handoff": null,
+  "history": [
+    {
+      "from": "todo",
+      "to": "tests-red",
+      "at": "2026-12-04T21:17:58.537Z",
+      "by": "cli",
+      "evidence": {
+        "commit": "df599ff4cdc4376e8af64c338c9453f036663817",
+        "testExit": 1,
+        "tests": [
+          "test/bench-report.test.js"
+        ],
+        "frozen": [
+          {
+            "file": "test/bench-report.test.js",
+            "name": "the report has one matrix per agent with a row per model and every column"
+          },
+          {
+            "file": "test/bench-report.test.js",
+            "name": "with one task the report names no suggested model and says there were too few tasks to tell"
+          },
+          {
+            "file": "test/bench-report.test.js",
+            "name": "the cheapest model whose interval overlaps the best is suggested"
+          },
+          {
+            "file": "test/bench-report.test.js",
+            "name": "a model whose interval lies wholly below the best is not suggested"
+          },
+          {
+            "file": "test/bench-report.test.js",
+            "name": "the same run files give the same report"
+          },
+          {
+            "file": "test/bench-report.test.js",
+            "name": "the report tells the person to set the models in a pull request"
+          }
+        ]
+      }
+    }
+  ]
+}
