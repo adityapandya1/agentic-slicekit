@@ -81,6 +81,16 @@
       "at": "2026-12-04T21:18:00.013Z",
       "by": "cli",
       "evidence": {}
+    },
+    {
+      "from": "building",
+      "to": "building",
+      "at": "2026-12-04T22:01:01.024Z",
+      "by": "cli",
+      "evidence": {
+        "amendCommit": "bc8a7e791322d5aa923d7295be1e8031686bb109",
+        "reason": "the human allowed bench-run.test.js (P9/S-66) to accept docs/benchmark/report.md as the second file a run writes, since bench run regenerates the report (Done when 4, REQ-6.1)"
+      }
     }
   ]
 }
