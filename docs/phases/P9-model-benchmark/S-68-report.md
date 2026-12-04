@@ -27,7 +27,7 @@ decisions: [D-108, D-118, D-126, D-97]
 | `bench-report.test.js » the same run files give the same report` | happy | REQ-6.6 |
 | `bench-report.test.js » the report tells the person to set the models in a pull request` | happy | REQ-6.1 |
 
-Amended: `bench-run.test.js » a run writes only its run file and changes no agent file or models entry` (P9/S-66) allows `docs/benchmark/report.md` as the second file a run writes, since `bench run` regenerates the report after its run file (Done when 4, REQ-6.1).
+Amended: `bench-run.test.js » a run writes only its run file and changes no agent file or models entry` (P9/S-66) allows `<docsRoot>/benchmark/report.md` as the second file a run writes, since `bench run` regenerates the report after its run file (Done when 4, REQ-6.1).
 
 ## Expected changes
 
