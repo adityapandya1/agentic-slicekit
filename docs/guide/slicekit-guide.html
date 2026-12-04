@@ -327,7 +327,7 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
   </div>
   <div class="group" id="model-benchmark">
     <h3>Model benchmark</h3>
-    <p><a href="#commands-bench"><code>bench pick</code></a> suggests the tasks a model benchmark runs; a person confirms the list with <code>--confirm</code>.</p>
+    <p><a href="#commands-bench"><code>bench pick</code></a> suggests the tasks a model benchmark runs; a person confirms the list with <code>--confirm</code>. <a href="#commands-bench--report"><code>bench report</code></a> writes <code>&lt;docsRoot&gt;/benchmark/report.md</code> from the run files: for each agent, a matrix with one row per model and a suggested model. A suggestion sets no model; a person sets the models with <code>slicekit models apply</code> in a pull request.</p>
   </div>
   <div class="group" id="ops-and-audit">
     <h3>Ops and audit</h3>
@@ -780,7 +780,7 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
     <p>brief, intake, specify, plan and the step runner are not benchmarked and have no scorer.</p>
     <p>Coding work (developer and fixer) also records <code>tests</code>, the frozen tests' result, and <code>check.findings</code>, the count of findings <code>slicekit check</code> reports in a copy of the trial's folder; a folder with no <code>.slicekit/config.json</code>, such as a built-in pack task's, is checked with the project's config. It also records <code>reviews.blockers</code>, the reviews needed after the task: one Claude Code run of the reviewer on the trial's result, on the reviewer's model (<code>models.reviewer</code>, else the model in <code>.claude/agents/reviewer.md</code>, else <code>sonnet</code>), counting the blockers its verdict raises. A fixer's re-check is its review. A result whose frozen tests fail is not reviewed. The review's cost counts toward <code>bench.cap</code>. A trial that is not reviewed has <code>reviews.blockers</code> null and the reason in <code>reviews.skipped</code>; for a reviewer, auditor, ops or designer trial that reason is <code>not coding work</code>.</p>
     <h5 id="commands-bench--report">report</h5>
-    <p><code>slicekit bench report</code> writes <code>&lt;docsRoot&gt;/benchmark/report.md</code> from every run file under <code>&lt;docsRoot&gt;/benchmark/runs/</code> and from nothing else, so the same run files give the same report, byte for byte. <code>slicekit bench run</code> writes the report again after its run file. Only scored trials count; a run file that does not parse is named in the report and left out.</p>
+    <p><code>slicekit bench report</code> writes <code>&lt;docsRoot&gt;/benchmark/report.md</code> from every run file under <code>&lt;docsRoot&gt;/benchmark/runs/</code> and from nothing else, so the same run files give the same report, byte for byte. <code>slicekit bench run</code> writes the report again after its run file. Only scored trials count; a run file that does not parse is named in the report, with the fixed reason <code>not valid JSON</code> or <code>no trials list</code>, and left out.</p>
     <p>For each agent the report holds a matrix with one row per full model ID:</p>
     <div class="tw"><table class="cols-2">
       <thead><tr><th>Column</th><th>What it holds</th></tr></thead>
@@ -793,7 +793,7 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
       </tbody>
     </table></div>
     <p>Below the matrix it lists each task of the agent with its kind: <code>code</code> or <code>tests</code> for a developer task, <code>&lt;defect&gt; planted</code> or <code>none planted</code> for a reviewer, auditor, ops or designer task, <code>blocker replayed</code> for a fixer task.</p>
-    <p>Then it suggests a model: the cheapest model, by mean cost per trial, whose pass-rate interval does not lie wholly below the interval of the model with the best pass rate. A model counts toward the suggestion only when it ran at least 5 tasks of the agent. With no such model the report names none and says there were too few tasks to tell.</p>
+    <p>Then it suggests a model: the cheapest model, by mean cost per trial, whose pass-rate interval does not lie wholly below the interval of the model with the best pass rate. A model counts toward the suggestion only when it ran at least 5 tasks of the agent. With no such model the report names none and says there were too few tasks to tell. When some models count and others do not, the report names each model left out and its count of tasks, and says it had too few tasks to tell.</p>
     <p>A suggestion sets no model. A person sets the models with <code>slicekit models apply</code> in a pull request, like any other change, and may choose a model other than the one suggested.</p>
     <h5 id="commands-bench--what-it-reads-and-writes">What it reads and writes</h5>
     <p><code>pick</code> reads the config, the slice files, the state files under <code>.slicekit/state/</code>, the verdict files and git. With <code>--confirm</code> it writes <code>&lt;docsRoot&gt;/benchmark/tasks.json</code> and no other file.</p>

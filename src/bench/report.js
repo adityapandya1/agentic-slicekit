@@ -29,14 +29,21 @@ export function readRuns(root, cfg) {
   const names = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort() : [];
   const files = [];
   const unread = [];
+  // The reason is a fixed phrase, not the parser's message: that message is worded by the Node
+  // version and quotes the file, and the report must be the same bytes from the same files.
   for (const name of names) {
+    let record;
     try {
-      const record = JSON.parse(readText(path.join(dir, name)));
-      if (!record || typeof record !== 'object' || !Array.isArray(record.trials)) throw new Error('no trials list');
-      files.push({ name, record });
-    } catch (e) {
-      unread.push({ name, error: String(e?.message ?? e).split('\n')[0] });
+      record = JSON.parse(readText(path.join(dir, name)));
+    } catch {
+      unread.push({ name, error: 'not valid JSON' });
+      continue;
     }
+    if (!record || typeof record !== 'object' || !Array.isArray(record.trials)) {
+      unread.push({ name, error: 'no trials list' });
+      continue;
+    }
+    files.push({ name, record });
   }
   return { files, unread };
 }
@@ -217,6 +224,12 @@ export function renderReport(cfg, { files, unread }) {
       out.push(`Suggested model: none. There were too few tasks to tell: a model needs at least ${MIN_TASKS} tasks of this agent, and the most any model ran is ${most}.`);
     } else {
       out.push(`Suggested model: \`${s.model}\` (best pass rate: \`${s.best}\`).`);
+      const few = rows.filter((r) => !s.enough.includes(r));
+      if (few.length > 0) {
+        const named = few.map((r) => `\`${r.model}\` (${r.tasks} tasks)`).join(', ');
+        out.push('');
+        out.push(`Not compared, too few tasks to tell: ${named}. A model needs at least ${MIN_TASKS} tasks of this agent to count toward the suggestion.`);
+      }
     }
   }
   return { text: `${out.join('\n')}\n`, suggestions };

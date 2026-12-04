@@ -53,7 +53,7 @@ Every `slicekit` command, every `/slicekit` slash command and every rule of `sli
 |---|---|
 | [`slicekit audit`](commands/audit.md) | The two steps of `/slicekit audit` that the CLI takes: the claims handed to the auditor, and the check of the report it writes. |
 | [`slicekit baseline`](commands/baseline.md) | Shows the ratchet baselines, or lowers them to today's counts. |
-| [`slicekit bench`](commands/bench.md) | Suggests benchmark tasks from the merged slices with frozen tests, or the built-in pack; `--confirm` writes the list. |
+| [`slicekit bench`](commands/bench.md) | Suggests benchmark tasks from the merged slices with frozen tests, or the built-in pack; `--confirm` writes the list. `run` runs them; `report` writes the report and its suggested models from the run files. |
 | [`slicekit branch`](commands/branch.md) | Puts the session on the work branch of a document pull request. |
 | [`slicekit brief`](commands/brief.md) | The steps of `/slicekit brief` that the CLI takes: open the brief, record each question and answer in the order of the topics, and commit the brief. |
 | [`slicekit build`](commands/build.md) | The steps of `/slicekit build` and `/slicekit review` that the CLI takes for one slice. The agent runs each; a person types one only to resume or inspect. |
@@ -182,7 +182,7 @@ The slices' state, the ratchet baselines and the session journal: [`status`](com
 
 ### Model benchmark
 
-[`bench pick`](commands/bench.md) suggests the tasks a model benchmark runs; a person confirms the list with `--confirm`.
+[`bench pick`](commands/bench.md) suggests the tasks a model benchmark runs; a person confirms the list with `--confirm`. [`bench report`](commands/bench.md#report) writes `<docsRoot>/benchmark/report.md` from the run files: for each agent, a matrix with one row per model and a suggested model. A suggestion sets no model; a person sets the models with `slicekit models apply` in a pull request.
 
 ### Ops and audit
 

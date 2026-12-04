@@ -80,7 +80,7 @@ Coding work (developer and fixer) also records `tests`, the frozen tests' result
 
 ## report
 
-`slicekit bench report` writes `<docsRoot>/benchmark/report.md` from every run file under `<docsRoot>/benchmark/runs/` and from nothing else, so the same run files give the same report, byte for byte. `slicekit bench run` writes the report again after its run file. Only scored trials count; a run file that does not parse is named in the report and left out.
+`slicekit bench report` writes `<docsRoot>/benchmark/report.md` from every run file under `<docsRoot>/benchmark/runs/` and from nothing else, so the same run files give the same report, byte for byte. `slicekit bench run` writes the report again after its run file. Only scored trials count; a run file that does not parse is named in the report, with the fixed reason `not valid JSON` or `no trials list`, and left out.
 
 For each agent the report holds a matrix with one row per full model ID:
 
@@ -94,7 +94,7 @@ For each agent the report holds a matrix with one row per full model ID:
 
 Below the matrix it lists each task of the agent with its kind: `code` or `tests` for a developer task, `<defect> planted` or `none planted` for a reviewer, auditor, ops or designer task, `blocker replayed` for a fixer task.
 
-Then it suggests a model: the cheapest model, by mean cost per trial, whose pass-rate interval does not lie wholly below the interval of the model with the best pass rate. A model counts toward the suggestion only when it ran at least 5 tasks of the agent. With no such model the report names none and says there were too few tasks to tell.
+Then it suggests a model: the cheapest model, by mean cost per trial, whose pass-rate interval does not lie wholly below the interval of the model with the best pass rate. A model counts toward the suggestion only when it ran at least 5 tasks of the agent. With no such model the report names none and says there were too few tasks to tell. When some models count and others do not, the report names each model left out and its count of tasks, and says it had too few tasks to tell.
 
 A suggestion sets no model. A person sets the models with `slicekit models apply` in a pull request, like any other change, and may choose a model other than the one suggested.
 
