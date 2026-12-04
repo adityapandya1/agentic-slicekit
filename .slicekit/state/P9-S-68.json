@@ -1,6 +1,6 @@
 {
   "slice": "P9/S-68",
-  "state": "draft-pr",
+  "state": "in-review",
   "branch": null,
   "pr": {
     "number": 253,
@@ -42,6 +42,13 @@
       "blockers": 0,
       "independent": false,
       "headSha": "5b7757aaba3190b88b1d8b18af6c2e572f3773ba"
+    },
+    {
+      "round": 2,
+      "path": ".slicekit/reviews/P9-S-68-r2.md",
+      "blockers": 0,
+      "independent": false,
+      "headSha": "6b014395e730499eb810b4876d98ff4944be5b2a"
     }
   ],
   "ci": null,
@@ -157,6 +164,20 @@
           "url": "https://github.com/adityapandya1/agentic-slicekit/pull/253",
           "headSha": "6b014395e730499eb810b4876d98ff4944be5b2a",
           "title": "[P9/S-68] Report"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-12-04T23:08:57.365Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 2,
+          "path": ".slicekit/reviews/P9-S-68-r2.md",
+          "blockers": 0,
+          "independent": false
         }
       }
     }
