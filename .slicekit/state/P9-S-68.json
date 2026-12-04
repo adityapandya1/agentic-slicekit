@@ -1,8 +1,12 @@
 {
   "slice": "P9/S-68",
-  "state": "building",
+  "state": "draft-pr",
   "branch": null,
-  "pr": null,
+  "pr": {
+    "number": 253,
+    "url": "https://github.com/adityapandya1/agentic-slicekit/pull/253",
+    "headSha": "5b7757aaba3190b88b1d8b18af6c2e572f3773ba"
+  },
   "redCommit": "df599ff4cdc4376e8af64c338c9453f036663817",
   "frozenTests": [
     {
@@ -100,6 +104,22 @@
       "evidence": {
         "amendCommit": "4dc5ac83a05a1644925c37f458f92b8a759be3f2",
         "reason": "the amendment line names <docsRoot>/benchmark/report.md, since the kit's own repository holds no docs/benchmark/report.md"
+      }
+    },
+    {
+      "from": "building",
+      "to": "draft-pr",
+      "at": "2026-12-04T22:28:10.010Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 253,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/253",
+          "headSha": "5b7757aaba3190b88b1d8b18af6c2e572f3773ba",
+          "title": "[P9/S-68] Report"
+        }
       }
     }
   ]
