@@ -1,11 +1,11 @@
 {
   "slice": "P9/S-68",
-  "state": "in-review",
+  "state": "draft-pr",
   "branch": null,
   "pr": {
     "number": 253,
     "url": "https://github.com/adityapandya1/agentic-slicekit/pull/253",
-    "headSha": "5b7757aaba3190b88b1d8b18af6c2e572f3773ba"
+    "headSha": "6b014395e730499eb810b4876d98ff4944be5b2a"
   },
   "redCommit": "df599ff4cdc4376e8af64c338c9453f036663817",
   "frozenTests": [
@@ -141,6 +141,22 @@
           "path": ".slicekit/reviews/P9-S-68-r1.md",
           "blockers": 0,
           "independent": false
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "draft-pr",
+      "at": "2026-12-04T23:00:05.418Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 253,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/253",
+          "headSha": "6b014395e730499eb810b4876d98ff4944be5b2a",
+          "title": "[P9/S-68] Report"
         }
       }
     }
