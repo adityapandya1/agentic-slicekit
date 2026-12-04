@@ -5,10 +5,13 @@
 // answer. The run file <docsRoot>/benchmark/runs/<time>.json records each trial and the trials left
 // unrun by the cap or by a timed-out trial, whose costUsd is null:
 //   { claudeVersion, startedAt, cap, trialsPerModel, models: [{ given, model }], probes, spentUsd,
+//     tasks: [{ id, agent, slice, lane, kind }],
 //     trials: [{ task, agent, model, given, trial, durationMs, tokens, costUsd, turns, exitCode, isError, timedOut, error, score }],
 //     notRun: [{ task, agent, model, trial }] }
 // P9/S-67 (REQ-6.4): each trial's score, from src/bench/score.js, is written into its record before
 // its folder is removed.
+// P9/S-68 (REQ-6.6, D-118): the run file records each task with its kind (taskKind), and once the
+// run file is written the run regenerates <docsRoot>/benchmark/report.md from every run file.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -77,6 +80,19 @@ export function referenceFiles(root, task) {
 
 // A test-writing task (a developer task of kind `tests`) writes the frozen tests' files itself.
 export const writesTests = (task) => task.agent === 'developer' && task.kind === 'tests';
+
+// P9/S-68 (REQ-6.6, D-118): a task's kind, as the run file records it and the report lists it:
+// `code` or `tests` for a developer task, `<defect> planted` or `none planted` for a judged task,
+// `blocker replayed` for a fixer task.
+export function taskKind(task) {
+  if (task.agent === 'developer') return writesTests(task) ? 'tests' : 'code';
+  if (task.agent === 'fixer') return 'blocker replayed';
+  if (['reviewer', 'auditor', 'ops', 'designer'].includes(task.agent)) return task.defect ? `${task.defect.kind ?? 'defect'} planted` : 'none planted';
+  return task.kind ? String(task.kind) : 'task';
+}
+
+// The run file's record of the tasks it ran: [{ id, agent, slice, lane, kind }].
+export const taskEntries = (tasks) => tasks.map((t) => ({ id: t.id, agent: t.agent, slice: t.slice ?? null, lane: t.lane ?? null, kind: taskKind(t) }));
 
 export function taskFiles(root, task) {
   const files = commitFiles(root, task);
