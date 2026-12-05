@@ -327,7 +327,7 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
   </div>
   <div class="group" id="model-benchmark">
     <h3>Model benchmark</h3>
-    <p><a href="#commands-bench"><code>bench pick</code></a> suggests the tasks a model benchmark runs; a person confirms the list with <code>--confirm</code>.</p>
+    <p><a href="#commands-bench"><code>bench pick</code></a> suggests the tasks a model benchmark runs; a person confirms the list with <code>--confirm</code>. <a href="#commands-bench--report"><code>bench report</code></a> writes <code>&lt;docsRoot&gt;/benchmark/report.md</code> from the run files: for each agent, a matrix with one row per model and a suggested model. A suggestion sets no model; a person sets the models with <code>slicekit models apply</code> in a pull request.</p>
   </div>
   <div class="group" id="ops-and-audit">
     <h3>Ops and audit</h3>
@@ -719,9 +719,9 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
 
   <section id="commands-bench" class="cmd" data-page="commands/bench.md">
     <header><h4><code>slicekit bench</code></h4></header>
-    <p class="sum">Picks the tasks a model benchmark runs each agent's model on, and runs them.</p>
+    <p class="sum">Picks the tasks a model benchmark runs each agent's model on, runs them, and writes the report.</p>
     <h5 id="commands-bench--usage">Usage</h5>
-    <pre class="syn"><span class="l">slicekit bench pick [--confirm]</span><span class="l">slicekit bench run --models &lt;id,…&gt; [--yes]</span></pre>
+    <pre class="syn"><span class="l">slicekit bench pick [--confirm]</span><span class="l">slicekit bench run --models &lt;id,…&gt; [--yes]</span><span class="l">slicekit bench report</span></pre>
     <h5 id="commands-bench--pick">pick</h5>
     <p><code>slicekit bench pick</code> suggests tasks from the merged slices that have frozen tests and prints one per line as <code>&lt;task id&gt; &lt;agent&gt; &lt;slice&gt; &lt;lane&gt;</code>. The lane is <code>code</code> or <code>quick</code>. A slice with no frozen tests, or whose red commit or merged head the repository does not hold, is never suggested. The list covers each agent the project has (the files under <code>.claude/agents/</code>) and both lanes when both have merged slices.</p>
     <p>A task holds the slice file, the files at the slice's red commit and its frozen tests. The merged change, each file the slice changed between its red commit and the head its pull request merged, is kept apart as the hidden reference answer; no task's files hold it.</p>
@@ -761,7 +761,7 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
       </tbody>
     </table></div>
     <p>With <code>--yes</code> the run first reads <code>claude --version</code> and checks each model with one short run in an empty folder. A model Claude Code cannot run is refused and named before any trial; the check runs count towards the spend. Each trial's time, tokens, cost, turns and exit status come from the run's JSON. A trial whose run exits with an error, or is killed at <code>bench.timeout</code>, is recorded as failed with its exit status and is not run again.</p>
-    <p>The run file, <code>&lt;docsRoot&gt;/benchmark/runs/&lt;start time&gt;.json</code>, records the output of <code>claude --version</code>, the cap, each model as given with the full model ID it ran on, each trial with that full ID, and under <code>notRun</code> each trial left unrun by the cap or by a timed-out trial. No alias is recorded alone. The run writes the file again after each trial, so the spend of the trials already run is on disk if the run stops. The run passes no key on the command line, writes the value of <code>ANTHROPIC_API_KEY</code> to no file, and changes no agent file and no <code>models</code> entry: a person sets the models in a pull request, with <code>slicekit models apply</code>.</p>
+    <p>The run file, <code>&lt;docsRoot&gt;/benchmark/runs/&lt;start time&gt;.json</code>, records the output of <code>claude --version</code>, the cap, each model as given with the full model ID it ran on, each task with its kind under <code>tasks</code>, each trial with that full ID, and under <code>notRun</code> each trial left unrun by the cap or by a timed-out trial. No alias is recorded alone. The run writes the file again after each trial, so the spend of the trials already run is on disk if the run stops. The run passes no key on the command line, writes the value of <code>ANTHROPIC_API_KEY</code> to no file, and changes no agent file and no <code>models</code> entry: a person sets the models in a pull request, with <code>slicekit models apply</code>.</p>
     <p>On a person's machine a trial uses Claude Code's own login, so the run takes <code>ANTHROPIC_API_KEY</code> out of the trial's environment. With <code>CI</code> set it leaves the key in, since in CI the key is how Claude Code logs in.</p>
     <h5 id="commands-bench--how-each-trial-is-scored">How each trial is scored</h5>
     <p>After each trial, and before its folder is removed, the run scores it and writes the score into the trial's record in the run file, as <code>score</code>. Every score holds <code>passed</code>, the <code>reason</code> when it failed, the trial's time, tokens, cost and turns, and <code>reviews</code>. A trial killed at <code>bench.timeout</code>, or whose run exited with an error, fails without further checks. A trial whose scoring is refused, such as a designer trial outside a fullstack project, fails with the refusal as its reason and still holds its time, tokens, cost and turns.</p>
@@ -779,14 +779,31 @@ section.part > ul, section.part > ol, .group > ul, .group > ol{margin:12px 0 0;p
     </table></div>
     <p>brief, intake, specify, plan and the step runner are not benchmarked and have no scorer.</p>
     <p>Coding work (developer and fixer) also records <code>tests</code>, the frozen tests' result, and <code>check.findings</code>, the count of findings <code>slicekit check</code> reports in a copy of the trial's folder; a folder with no <code>.slicekit/config.json</code>, such as a built-in pack task's, is checked with the project's config. It also records <code>reviews.blockers</code>, the reviews needed after the task: one Claude Code run of the reviewer on the trial's result, on the reviewer's model (<code>models.reviewer</code>, else the model in <code>.claude/agents/reviewer.md</code>, else <code>sonnet</code>), counting the blockers its verdict raises. A fixer's re-check is its review. A result whose frozen tests fail is not reviewed. The review's cost counts toward <code>bench.cap</code>. A trial that is not reviewed has <code>reviews.blockers</code> null and the reason in <code>reviews.skipped</code>; for a reviewer, auditor, ops or designer trial that reason is <code>not coding work</code>.</p>
+    <h5 id="commands-bench--report">report</h5>
+    <p><code>slicekit bench report</code> writes <code>&lt;docsRoot&gt;/benchmark/report.md</code> from every run file under <code>&lt;docsRoot&gt;/benchmark/runs/</code> and from nothing else, so the same run files give the same report, byte for byte. <code>slicekit bench run</code> writes the report again after its run file. Only scored trials count; a run file that does not parse is named in the report, with the fixed reason <code>not valid JSON</code> or <code>no trials list</code>, and left out.</p>
+    <p>For each agent the report holds a matrix with one row per full model ID:</p>
+    <div class="tw"><table class="cols-2">
+      <thead><tr><th>Column</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td>pass rate</td><td>the share of trials that passed, with its 95% Wilson interval</td></tr>
+        <tr><td>pass^k</td><td>the share of tasks for which all k trials passed</td></tr>
+        <tr><td>time, tokens, cost, iterations</td><td>the mean per trial; iterations are the turns of the run</td></tr>
+        <tr><td>reviews needed</td><td>the blockers the review after the task raised on the result</td></tr>
+        <tr><td>code quality</td><td>the frozen tests passed, the <code>slicekit check</code> findings, and the trials that changed a frozen test</td></tr>
+      </tbody>
+    </table></div>
+    <p>Below the matrix it lists each task of the agent with its kind: <code>code</code> or <code>tests</code> for a developer task, <code>&lt;defect&gt; planted</code> or <code>none planted</code> for a reviewer, auditor, ops or designer task, <code>blocker replayed</code> for a fixer task.</p>
+    <p>Then it suggests a model: the cheapest model, by mean cost per trial, whose pass-rate interval does not lie wholly below the interval of the model with the best pass rate. A model counts toward the suggestion only when it ran at least 5 tasks of the agent. With no such model the report names none and says there were too few tasks to tell. When some models count and others do not, the report names each model left out and its count of tasks, and says it had too few tasks to tell.</p>
+    <p>A suggestion sets no model. A person sets the models with <code>slicekit models apply</code> in a pull request, like any other change, and may choose a model other than the one suggested.</p>
     <h5 id="commands-bench--what-it-reads-and-writes">What it reads and writes</h5>
     <p><code>pick</code> reads the config, the slice files, the state files under <code>.slicekit/state/</code>, the verdict files and git. With <code>--confirm</code> it writes <code>&lt;docsRoot&gt;/benchmark/tasks.json</code> and no other file.</p>
-    <p><code>run</code> reads the config, <code>&lt;docsRoot&gt;/benchmark/tasks.json</code>, the earlier run files, the agent files under <code>.claude/agents/</code> and git. It writes its run file under <code>&lt;docsRoot&gt;/benchmark/runs/</code> and its trial folders, and the copies it scores them in, under the system's temporary folder, and no other file. It removes each trial folder once the run file is written, and each model-check folder after its check. The run file is committed, so it holds no local absolute path: a path inside the project, the home folder or the temporary folder is written as <code>&lt;project&gt;</code>, <code>~</code> or <code>&lt;tmp&gt;</code>.</p>
-    <p>Neither commits anything.</p>
+    <p><code>run</code> reads the config, <code>&lt;docsRoot&gt;/benchmark/tasks.json</code>, the earlier run files, the agent files under <code>.claude/agents/</code> and git. It writes its run file under <code>&lt;docsRoot&gt;/benchmark/runs/</code>, the report <code>&lt;docsRoot&gt;/benchmark/report.md</code>, and its trial folders, and the copies it scores them in, under the system's temporary folder, and no other file. It removes each trial folder once the run file is written, and each model-check folder after its check. The run file is committed, so it holds no local absolute path: a path inside the project, the home folder or the temporary folder is written as <code>&lt;project&gt;</code>, <code>~</code> or <code>&lt;tmp&gt;</code>.</p>
+    <p><code>report</code> reads the config and the run files under <code>&lt;docsRoot&gt;/benchmark/runs/</code>, and writes <code>&lt;docsRoot&gt;/benchmark/report.md</code> and no other file.</p>
+    <p>None of them commits anything.</p>
     <h5 id="commands-bench--exit-codes">Exit codes</h5>
     <ul class="exits">
-      <li><b>0</b><span><code>pick</code>: the list is printed, and with <code>--confirm</code> written. <code>run</code>: the estimate is printed, or with <code>--yes</code> the run file is written</span></li>
-      <li><b>1</b><span><code>run</code> refused: no <code>bench.cap</code>, no confirmed task, Claude Code not found, a model Claude Code cannot run, or on Windows a <code>commands.test</code> or <code>cli</code> that <code>cmd.exe</code> would change</span></li>
+      <li><b>0</b><span><code>pick</code>: the list is printed, and with <code>--confirm</code> written. <code>run</code>: the estimate is printed, or with <code>--yes</code> the run file and the report are written. <code>report</code>: the report is written</span></li>
+      <li><b>1</b><span><code>run</code> refused: no <code>bench.cap</code>, no confirmed task, Claude Code not found, a model Claude Code cannot run, or on Windows a <code>commands.test</code> or <code>cli</code> that <code>cmd.exe</code> would change. <code>report</code> refused: no run file</span></li>
       <li><b>2</b><span>bad usage or a config problem</span></li>
     </ul>
     <h5 id="commands-bench--example">Example</h5>

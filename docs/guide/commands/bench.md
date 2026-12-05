@@ -1,12 +1,13 @@
 # slicekit bench
 
-Picks the tasks a model benchmark runs each agent's model on, and runs them.
+Picks the tasks a model benchmark runs each agent's model on, runs them, and writes the report.
 
 ## Usage
 
 ```text
 slicekit bench pick [--confirm]
 slicekit bench run --models <id,…> [--yes]
+slicekit bench report
 ```
 
 ## pick
@@ -55,7 +56,7 @@ What it may spend:
 
 With `--yes` the run first reads `claude --version` and checks each model with one short run in an empty folder. A model Claude Code cannot run is refused and named before any trial; the check runs count towards the spend. Each trial's time, tokens, cost, turns and exit status come from the run's JSON. A trial whose run exits with an error, or is killed at `bench.timeout`, is recorded as failed with its exit status and is not run again.
 
-The run file, `<docsRoot>/benchmark/runs/<start time>.json`, records the output of `claude --version`, the cap, each model as given with the full model ID it ran on, each trial with that full ID, and under `notRun` each trial left unrun by the cap or by a timed-out trial. No alias is recorded alone. The run writes the file again after each trial, so the spend of the trials already run is on disk if the run stops. The run passes no key on the command line, writes the value of `ANTHROPIC_API_KEY` to no file, and changes no agent file and no `models` entry: a person sets the models in a pull request, with `slicekit models apply`.
+The run file, `<docsRoot>/benchmark/runs/<start time>.json`, records the output of `claude --version`, the cap, each model as given with the full model ID it ran on, each task with its kind under `tasks`, each trial with that full ID, and under `notRun` each trial left unrun by the cap or by a timed-out trial. No alias is recorded alone. The run writes the file again after each trial, so the spend of the trials already run is on disk if the run stops. The run passes no key on the command line, writes the value of `ANTHROPIC_API_KEY` to no file, and changes no agent file and no `models` entry: a person sets the models in a pull request, with `slicekit models apply`.
 
 On a person's machine a trial uses Claude Code's own login, so the run takes `ANTHROPIC_API_KEY` out of the trial's environment. With `CI` set it leaves the key in, since in CI the key is how Claude Code logs in.
 
@@ -77,20 +78,42 @@ brief, intake, specify, plan and the step runner are not benchmarked and have no
 
 Coding work (developer and fixer) also records `tests`, the frozen tests' result, and `check.findings`, the count of findings `slicekit check` reports in a copy of the trial's folder; a folder with no `.slicekit/config.json`, such as a built-in pack task's, is checked with the project's config. It also records `reviews.blockers`, the reviews needed after the task: one Claude Code run of the reviewer on the trial's result, on the reviewer's model (`models.reviewer`, else the model in `.claude/agents/reviewer.md`, else `sonnet`), counting the blockers its verdict raises. A fixer's re-check is its review. A result whose frozen tests fail is not reviewed. The review's cost counts toward `bench.cap`. A trial that is not reviewed has `reviews.blockers` null and the reason in `reviews.skipped`; for a reviewer, auditor, ops or designer trial that reason is `not coding work`.
 
+## report
+
+`slicekit bench report` writes `<docsRoot>/benchmark/report.md` from every run file under `<docsRoot>/benchmark/runs/` and from nothing else, so the same run files give the same report, byte for byte. `slicekit bench run` writes the report again after its run file. Only scored trials count; a run file that does not parse is named in the report, with the fixed reason `not valid JSON` or `no trials list`, and left out.
+
+For each agent the report holds a matrix with one row per full model ID:
+
+| Column | What it holds |
+|---|---|
+| pass rate | the share of trials that passed, with its 95% Wilson interval |
+| pass^k | the share of tasks for which all k trials passed |
+| time, tokens, cost, iterations | the mean per trial; iterations are the turns of the run |
+| reviews needed | the blockers the review after the task raised on the result |
+| code quality | the frozen tests passed, the `slicekit check` findings, and the trials that changed a frozen test |
+
+Below the matrix it lists each task of the agent with its kind: `code` or `tests` for a developer task, `<defect> planted` or `none planted` for a reviewer, auditor, ops or designer task, `blocker replayed` for a fixer task.
+
+Then it suggests a model: the cheapest model, by mean cost per trial, whose pass-rate interval does not lie wholly below the interval of the model with the best pass rate. A model counts toward the suggestion only when it ran at least 5 tasks of the agent. With no such model the report names none and says there were too few tasks to tell. When some models count and others do not, the report names each model left out and its count of tasks, and says it had too few tasks to tell.
+
+A suggestion sets no model. A person sets the models with `slicekit models apply` in a pull request, like any other change, and may choose a model other than the one suggested.
+
 ## What it reads and writes
 
 `pick` reads the config, the slice files, the state files under `.slicekit/state/`, the verdict files and git. With `--confirm` it writes `<docsRoot>/benchmark/tasks.json` and no other file.
 
-`run` reads the config, `<docsRoot>/benchmark/tasks.json`, the earlier run files, the agent files under `.claude/agents/` and git. It writes its run file under `<docsRoot>/benchmark/runs/` and its trial folders, and the copies it scores them in, under the system's temporary folder, and no other file. It removes each trial folder once the run file is written, and each model-check folder after its check. The run file is committed, so it holds no local absolute path: a path inside the project, the home folder or the temporary folder is written as `<project>`, `~` or `<tmp>`.
+`run` reads the config, `<docsRoot>/benchmark/tasks.json`, the earlier run files, the agent files under `.claude/agents/` and git. It writes its run file under `<docsRoot>/benchmark/runs/`, the report `<docsRoot>/benchmark/report.md`, and its trial folders, and the copies it scores them in, under the system's temporary folder, and no other file. It removes each trial folder once the run file is written, and each model-check folder after its check. The run file is committed, so it holds no local absolute path: a path inside the project, the home folder or the temporary folder is written as `<project>`, `~` or `<tmp>`.
 
-Neither commits anything.
+`report` reads the config and the run files under `<docsRoot>/benchmark/runs/`, and writes `<docsRoot>/benchmark/report.md` and no other file.
+
+None of them commits anything.
 
 ## Exit codes
 
 | Exit | Meaning |
 |---|---|
-| 0 | `pick`: the list is printed, and with `--confirm` written. `run`: the estimate is printed, or with `--yes` the run file is written |
-| 1 | `run` refused: no `bench.cap`, no confirmed task, Claude Code not found, a model Claude Code cannot run, or on Windows a `commands.test` or `cli` that `cmd.exe` would change |
+| 0 | `pick`: the list is printed, and with `--confirm` written. `run`: the estimate is printed, or with `--yes` the run file and the report are written. `report`: the report is written |
+| 1 | `run` refused: no `bench.cap`, no confirmed task, Claude Code not found, a model Claude Code cannot run, or on Windows a `commands.test` or `cli` that `cmd.exe` would change. `report` refused: no run file |
 | 2 | bad usage or a config problem |
 
 ## Example

@@ -7,7 +7,12 @@
 // confirmed task with each model, bench.trials times. Refused with no bench.cap; prints the estimate
 // and the cap and starts nothing without --yes; refuses a model Claude Code cannot run before any
 // trial; stops at the cap, listing the trials not run in the run file. Each trial is scored
-// (src/bench/score.js, REQ-6.4) and its score written into its record in the run file.
+// (src/bench/score.js, REQ-6.4) and its score written into its record in the run file. Once the run
+// file is written, the run regenerates <docsRoot>/benchmark/report.md (REQ-6.6).
+//
+// `slicekit bench report` (REQ-6.6, REQ-6.1, D-118, D-126): writes <docsRoot>/benchmark/report.md
+// from every run file under <docsRoot>/benchmark/runs/ and from nothing else (src/bench/report.js).
+// It sets no model.
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { ConfigError, loadConfig } from '../config.js';
@@ -17,9 +22,10 @@ import { projectAgents, suggestTasks, taskRecord } from '../bench/tasks.js';
 import { capOf, estimate, NO_CAP, timeoutOf, trialsOf, usd } from '../bench/cap.js';
 import { claudeVersion, MODEL_ID, probeModel, runTrial, shellUnsafe, trialPermissionArgs } from '../bench/claude.js';
 import { ScoreError, scoreTrial, unscored } from '../bench/score.js';
-import { BenchError, makeTrialFolder, removeFolders, planTrials, readConfirmed, runFileName, taskFiles, trialPrompt, writeRunFile } from '../bench/run.js';
+import { BenchError, makeTrialFolder, removeFolders, planTrials, readConfirmed, runFileName, taskEntries, taskFiles, trialPrompt, writeRunFile } from '../bench/run.js';
+import { readRuns, writeReport } from '../bench/report.js';
 
-const USAGE = 'bench pick [--confirm] | bench run --models <id,…> [--yes]';
+const USAGE = 'bench pick [--confirm] | bench run --models <id,…> [--yes] | bench report';
 
 async function run(args, io) {
   let values;
@@ -36,7 +42,10 @@ async function run(args, io) {
   }
   const sub = positionals.length === 1 ? positionals[0] : null;
   const wrong =
-    (sub === 'pick' && (values.models !== undefined || values.yes)) || (sub === 'run' && values.confirm) || !['pick', 'run'].includes(sub);
+    (sub === 'pick' && (values.models !== undefined || values.yes)) ||
+    (sub === 'run' && values.confirm) ||
+    (sub === 'report' && (values.confirm || values.yes || values.models !== undefined)) ||
+    !['pick', 'run', 'report'].includes(sub);
   if (wrong) {
     io.stderr(`usage: slicekit ${USAGE}\n`);
     return 2;
@@ -50,7 +59,28 @@ async function run(args, io) {
     io.stderr(`slicekit: ${e.message}\n`);
     return 2;
   }
+  if (sub === 'report') return report(root, cfg, io);
   return sub === 'pick' ? pick(root, cfg, values, io) : benchRun(root, cfg, values, io);
+}
+
+function report(root, cfg, io) {
+  const runs = readRuns(root, cfg);
+  if (runs.files.length + runs.unread.length === 0) {
+    io.stderr(`slicekit: no run file under ${cfg.docsRoot}/benchmark/runs/ to report on: run slicekit bench run first; nothing written\n`);
+    return 1;
+  }
+  const r = writeReport(root, cfg);
+  io.stdout(`${r.path}\n`);
+  printReport(r, io);
+  return 0;
+}
+
+// The run files the report read, one line per agent with its suggestion, and who sets the models.
+function printReport(r, io) {
+  const unread = r.unread.length > 0 ? `; not read: ${r.unread.map((u) => u.name).join(', ')}` : '';
+  io.stdout(`wrote ${r.path} from ${r.files} run files${unread}\n`);
+  for (const s of r.suggestions) io.stdout(`${s.agent}: ${s.model === null ? 'no suggested model, too few tasks to tell' : `suggested ${s.model}`}\n`);
+  io.stdout('a suggestion sets no model: a person sets the models with slicekit models apply in a pull request\n');
 }
 
 function pick(root, cfg, values, io) {
@@ -166,6 +196,7 @@ async function benchRun(root, cfg, values, io) {
     trialsPerModel: n,
     timeoutMinutes: minutes,
     models: given.map((g) => ({ given: g, model: resolved.get(g) })),
+    tasks: taskEntries(tasks),
     probes,
     spentUsd: Math.round(spent * 1e6) / 1e6,
     trials,
@@ -218,6 +249,8 @@ async function benchRun(root, cfg, values, io) {
   } else if (notRun.length > 0) io.stdout(`stopped at the cap ${usd(cap)}: ${notRun.length} trials not run, listed in the run file\n`);
   const plus = timedOut !== null ? ' plus the unknown cost of the timed-out trial' : '';
   io.stdout(`${trials.length} trials ran, ${usd(spent)} spent${plus}; wrote ${file}\n`);
+  // P9/S-68 (REQ-6.6): the report, from every run file, this one included.
+  printReport(writeReport(root, cfg), io);
   return 0;
 }
 
@@ -226,4 +259,4 @@ function omit(obj, key) {
   return rest;
 }
 
-export const benchCommand = { run, usage: USAGE, subcommands: ['pick', 'run'] };
+export const benchCommand = { run, usage: USAGE, subcommands: ['pick', 'run', 'report'] };

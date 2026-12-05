@@ -127,7 +127,7 @@ tell.
 
 Cites: D-118, D-126, `../intake/2026-11-28-model-benchmark.md`.
 
-Enforced by: `test/bench-report.test.js`. <!-- slicekit:pending P9/S-68 -->
+Enforced by: `test/bench-report.test.js`.
 
 ## REQ-6.7 Setting the models
 

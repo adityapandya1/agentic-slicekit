@@ -332,8 +332,14 @@ test('a run writes only its run file and changes no agent file or models entry',
   const added = Object.keys(after).filter((f) => !(f in before));
   const changed = Object.keys(before).filter((f) => f in after && after[f] !== before[f]);
   const removed = Object.keys(before).filter((f) => !(f in after));
-  assert.equal(added.length, 1, `one file added: ${added.join(', ')}`);
-  assert.match(added[0], new RegExp(`^${RUNS_DIR}/[^/]+\\.json$`));
+  // P9/S-68 (REQ-6.1, REQ-6.6): the run writes its run file and regenerates the report, and no
+  // other file.
+  const REPORT = 'docs/benchmark/report.md';
+  assert.equal(added.length, 2, `the run file and the report added: ${added.join(', ')}`);
+  assert.ok(added.includes(REPORT), `the report ${REPORT} is written: ${added.join(', ')}`);
+  const runFile = added.filter((f) => f !== REPORT);
+  assert.equal(runFile.length, 1, `one run file added: ${added.join(', ')}`);
+  assert.match(runFile[0], new RegExp(`^${RUNS_DIR}/[^/]+\\.json$`));
   assert.deepEqual(changed, [], 'no file changed');
   assert.deepEqual(removed, [], 'no file removed');
   assert.deepEqual(readJson(p.root, '.slicekit/config.json').models, models);
