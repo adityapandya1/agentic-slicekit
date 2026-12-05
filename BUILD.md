@@ -23,7 +23,7 @@ Spec: `docs/spec/`. Decisions: `docs/decisions.md`. Slice files: `docs/phases/`.
 | S-65 | Task picker | B | [S-65-task-picker.md](docs/phases/P9-model-benchmark/S-65-task-picker.md) | Done |
 | S-66 | Runner | C | [S-66-runner.md](docs/phases/P9-model-benchmark/S-66-runner.md) | Done |
 | S-67 | Scorer | D | [S-67-scorer.md](docs/phases/P9-model-benchmark/S-67-scorer.md) | Done |
-| S-68 | Report | E | [S-68-report.md](docs/phases/P9-model-benchmark/S-68-report.md) | Todo |
+| S-68 | Report | E | [S-68-report.md](docs/phases/P9-model-benchmark/S-68-report.md) | Done |
 | S-69 | New-model check | F | [S-69-new-model-check.md](docs/phases/P9-model-benchmark/S-69-new-model-check.md) | Todo |
 | S-70 | Open issues | G | [S-70-open-issues.md](docs/phases/P9-model-benchmark/S-70-open-issues.md) | Done |
 
