@@ -175,6 +175,13 @@ async function benchCheck(root, cfg, values, io) {
   const current = currentModels(cfg, tasks);
   const given = checkModels(fresh, current);
   io.stdout(`current models: ${current.length > 0 ? current.join(', ') : 'none set in the models map'}\n`);
+  // Review r1, H-1: the listed and the current models are checked as `bench run` checks --models,
+  // since the probe and the trials start claude through cmd.exe on Windows.
+  const bad = given.filter((m) => !MODEL_ID.test(m));
+  if (bad.length > 0) {
+    io.stderr(`slicekit: not a model ID: ${bad.join(', ')}; no trial started\n`);
+    return 2;
+  }
   return runModels(root, cfg, given, values, io);
 }
 
