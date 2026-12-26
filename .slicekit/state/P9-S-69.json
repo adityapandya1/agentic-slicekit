@@ -1,0 +1,97 @@
+{
+  "slice": "P9/S-69",
+  "state": "tests-red",
+  "branch": null,
+  "pr": null,
+  "redCommit": "97a648940513bf89c006783e4e6f1549cc0da008",
+  "frozenTests": [
+    {
+      "file": "test/bench-check.test.js",
+      "name": "a listed model with no report row is run against the current models and gains a row"
+    },
+    {
+      "file": "test/bench-check.test.js",
+      "name": "with no key a model named by hand is checked"
+    },
+    {
+      "file": "test/bench-check.test.js",
+      "name": "a failed models API call stops the check and runs no trial"
+    },
+    {
+      "file": "test/bench-check.test.js",
+      "name": "the scheduled workflow opens a pull request and changes no models entry"
+    },
+    {
+      "file": "test/bench-check.test.js",
+      "name": "with no schedule set no benchmark workflow is written"
+    },
+    {
+      "file": "test/bench-check.test.js",
+      "name": "no file the check wrote holds the API key"
+    },
+    {
+      "file": "test/readme.test.js",
+      "name": "What it covers has a Benchmark row"
+    },
+    {
+      "file": "test/bench-run.test.js",
+      "name": "a model check killed at the timeout records an unknown cost and starts no trial"
+    }
+  ],
+  "unfrozen": [],
+  "verdicts": [],
+  "ci": null,
+  "mergedAt": null,
+  "handoff": null,
+  "history": [
+    {
+      "from": "todo",
+      "to": "tests-red",
+      "at": "2026-12-26T09:42:16.329Z",
+      "by": "cli",
+      "evidence": {
+        "commit": "97a648940513bf89c006783e4e6f1549cc0da008",
+        "testExit": 1,
+        "tests": [
+          "test/bench-check.test.js",
+          "test/bench-run.test.js",
+          "test/readme.test.js"
+        ],
+        "frozen": [
+          {
+            "file": "test/bench-check.test.js",
+            "name": "a listed model with no report row is run against the current models and gains a row"
+          },
+          {
+            "file": "test/bench-check.test.js",
+            "name": "with no key a model named by hand is checked"
+          },
+          {
+            "file": "test/bench-check.test.js",
+            "name": "a failed models API call stops the check and runs no trial"
+          },
+          {
+            "file": "test/bench-check.test.js",
+            "name": "the scheduled workflow opens a pull request and changes no models entry"
+          },
+          {
+            "file": "test/bench-check.test.js",
+            "name": "with no schedule set no benchmark workflow is written"
+          },
+          {
+            "file": "test/bench-check.test.js",
+            "name": "no file the check wrote holds the API key"
+          },
+          {
+            "file": "test/readme.test.js",
+            "name": "What it covers has a Benchmark row"
+          },
+          {
+            "file": "test/bench-run.test.js",
+            "name": "a model check killed at the timeout records an unknown cost and starts no trial"
+          }
+        ]
+      }
+    }
+  ]
+}
