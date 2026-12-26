@@ -309,7 +309,11 @@ function modelsErrors(models) {
 // run in US dollars (with none, slicekit bench run is refused); bench.trials is how many times each
 // task runs with each model (absent reads as 3); bench.timeout is the minutes a trial or model-check
 // run may take before it is killed (absent reads as 30; review r1, H-2).
-const BENCH_KEYS = ['cap', 'trials', 'timeout'];
+// P9/S-69 (REQ-6.8, D-112): bench.schedule is the cron of the opt-in scheduled new-model check, five
+// fields of digits and * , / -; with it set, slicekit workflow --write also writes
+// .github/workflows/slicekit-bench.yml. A scheduled check spends, so it needs bench.cap.
+const BENCH_KEYS = ['cap', 'trials', 'timeout', 'schedule'];
+export const CRON = /^[0-9*,/-]+( [0-9*,/-]+){4}$/;
 function benchErrors(bench) {
   if (bench === undefined) return [];
   if (!isObject(bench)) return ['bench: must be an object'];
@@ -322,6 +326,11 @@ function benchErrors(bench) {
   }
   if (bench.timeout !== undefined && !(Number.isInteger(bench.timeout) && bench.timeout >= 1 && bench.timeout <= 240)) {
     errors.push('bench.timeout: must be a whole number of minutes from 1 to 240');
+  }
+  if (bench.schedule !== undefined) {
+    if (typeof bench.schedule !== 'string' || !CRON.test(bench.schedule)) {
+      errors.push("bench.schedule: must be a cron of five fields of digits and * , / - separated by single spaces, such as '0 6 * * 1'");
+    } else if (bench.cap === undefined) errors.push('bench.schedule: needs bench.cap, since the scheduled check spends');
   }
   for (const key of Object.keys(bench)) if (!BENCH_KEYS.includes(key)) errors.push(`bench.${key}: unknown key; use ${BENCH_KEYS.join(', ')}`);
   return errors;

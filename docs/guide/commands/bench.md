@@ -1,6 +1,6 @@
 # slicekit bench
 
-Picks the tasks a model benchmark runs each agent's model on, runs them, and writes the report.
+Picks the tasks a model benchmark runs each agent's model on, runs them, writes the report, and checks a new model against the current ones.
 
 ## Usage
 
@@ -8,6 +8,7 @@ Picks the tasks a model benchmark runs each agent's model on, runs them, and wri
 slicekit bench pick [--confirm]
 slicekit bench run --models <id,…> [--yes]
 slicekit bench report
+slicekit bench check [--model <id>] [--yes]
 ```
 
 ## pick
@@ -52,7 +53,7 @@ What it may spend:
 | `bench.cap` | the spending cap in US dollars. With none set the run is refused, naming the setting, and nothing is spent. |
 | no `--yes` | the run prints how many trials it plans, an estimate of their cost and the cap, and starts no trial. The estimate is the mean cost of a trial of the same agent in the earlier run files, leaving out each trial killed at `bench.timeout`; with none, it says it has no estimate. |
 | `--yes` | the person has read the estimate, and the run starts. Once its spend reaches the cap it starts no further trial. |
-| `bench.timeout` | the minutes each trial and each model-check run may take, a whole number from 1 to 240; with none set, 30. A run past it is killed, with every process it started, and recorded as a failed trial with `timedOut: true` and `costUsd: null`, since a killed run prints no cost. The run then starts no further trial, lists every remaining trial under `notRun`, and prints that it stopped because the trial timed out and its cost is unknown. |
+| `bench.timeout` | the minutes each trial and each model-check run may take, a whole number from 1 to 240; with none set, 30. A run past it is killed, with every process it started, and recorded as a failed trial with `timedOut: true` and `costUsd: null`, since a killed run prints no cost. The run then starts no further trial, lists every remaining trial under `notRun`, and prints that it stopped because the trial timed out and its cost is unknown. A model-check run killed the same way is recorded under `probes` with `costUsd: null` and adds nothing to the spend; the run starts no further check and no trial, writes the run file, and exits 1 saying the check timed out and its cost is unknown. |
 
 With `--yes` the run first reads `claude --version` and checks each model with one short run in an empty folder. A model Claude Code cannot run is refused and named before any trial; the check runs count towards the spend. Each trial's time, tokens, cost, turns and exit status come from the run's JSON. A trial whose run exits with an error, or is killed at `bench.timeout`, is recorded as failed with its exit status and is not run again.
 
@@ -98,6 +99,24 @@ Then it suggests a model: the cheapest model, by mean cost per trial, whose pass
 
 A suggestion sets no model. A person sets the models with `slicekit models apply` in a pull request, like any other change, and may choose a model other than the one suggested.
 
+## check
+
+`slicekit bench check` finds the models that have no row in the report and runs each one against the models the agents run on now. It lists the models from Anthropic's models API, `GET https://api.anthropic.com/v1/models`, with the key from `ANTHROPIC_API_KEY` in the environment. A listed model is new when no row of `<docsRoot>/benchmark/report.md` holds it, that is, when no run file has a scored trial of it. The check prints each new model as `new model: <id>`. With no new model it prints so and starts nothing.
+
+`--model <id>` names the model by hand in place of the listing. It needs no key, and the model is run whether or not the report has a row for it.
+
+For the new models, the check runs the confirmed tasks of `<docsRoot>/benchmark/tasks.json` with each new model and with each agent's current model from the `models` map in `.slicekit/config.json`, through the same runner as `bench run`: the same estimate, `--yes`, `bench.cap`, `bench.timeout`, model checks, run file and report. So the new model and the current models run the same tasks, and the report gains a row for the new model.
+
+A failed call to the models API stops the check with the API's status and message, such as `the models API answered 401: invalid x-api-key`, before any trial, and writes nothing. With no key and no `--model`, the check stops naming `ANTHROPIC_API_KEY`.
+
+The check calls the models API and the trials' Claude Code runs, and nothing else. The key is sent only in the request's `x-api-key` header; the check prints it nowhere, passes it on no command line and writes it to no file. It changes no `models` entry: a person reads the report and sets the models with `slicekit models apply` in a pull request.
+
+The environment variable `SLICEKIT_MODELS_FIXTURE` names a file read in place of the API call, holding `{ "status": <HTTP status>, "body": <the response JSON> }`; the kit's tests use it.
+
+### The scheduled check
+
+With `bench.schedule` set in `.slicekit/config.json` to a cron, such as `"bench": { "cap": 20, "schedule": "0 6 * * 1" }`, `slicekit workflow --write` also writes `.github/workflows/slicekit-bench.yml`. The cron is five fields of digits and `* , / -`, and the setting needs `bench.cap`. The workflow runs `bench check --yes` on that cron, and on a manual `workflow_dispatch`, with `ANTHROPIC_API_KEY` from a repository secret the team adds. When the check wrote a run file, it commits only the run files and the report to a `slicekit/bench-check-<run id>` branch and opens a pull request for it. It changes no `models` entry and pushes to no default branch. With `bench.schedule` unset no such workflow is written. Every action in it is pinned to a commit SHA. <!-- slicekit:example -->
+
 ## What it reads and writes
 
 `pick` reads the config, the slice files, the state files under `.slicekit/state/`, the verdict files and git. With `--confirm` it writes `<docsRoot>/benchmark/tasks.json` and no other file.
@@ -106,14 +125,16 @@ A suggestion sets no model. A person sets the models with `slicekit models apply
 
 `report` reads the config and the run files under `<docsRoot>/benchmark/runs/`, and writes `<docsRoot>/benchmark/report.md` and no other file.
 
+`check` reads the config, `<docsRoot>/benchmark/tasks.json`, the run files and the models API, and writes what `run` writes. When the models API call fails it writes nothing.
+
 None of them commits anything.
 
 ## Exit codes
 
 | Exit | Meaning |
 |---|---|
-| 0 | `pick`: the list is printed, and with `--confirm` written. `run`: the estimate is printed, or with `--yes` the run file and the report are written. `report`: the report is written |
-| 1 | `run` refused: no `bench.cap`, no confirmed task, Claude Code not found, a model Claude Code cannot run, or on Windows a `commands.test` or `cli` that `cmd.exe` would change. `report` refused: no run file |
+| 0 | `pick`: the list is printed, and with `--confirm` written. `run`: the estimate is printed, or with `--yes` the run file and the report are written. `report`: the report is written. `check`: no new model, or as for `run` |
+| 1 | `run` refused: no `bench.cap`, no confirmed task, Claude Code not found, a model Claude Code cannot run, a model check timed out, or on Windows a `commands.test` or `cli` that `cmd.exe` would change. `report` refused: no run file. `check` refused: as for `run`, no key and no `--model`, or a failed models API call |
 | 2 | bad usage or a config problem |
 
 ## Example
@@ -129,6 +150,14 @@ nothing written; once a person has read the list, slicekit bench pick --confirm 
 $ npx slicekit bench run --models sonnet
 3 trials: 1 tasks x 1 models x 3
 estimate: $1.50, from 6 earlier trials of the same agents
+cap: $20.00 (bench.cap)
+no trial started; once you have read the estimate, run it again with --yes to go on
+$ npx slicekit bench check
+9 models listed by the models API
+new model: claude-sonnet-5-20261115
+current models: claude-sonnet-4-5-20250929
+4 trials: 1 tasks x 2 models x 2
+estimate: $1.00, from 6 earlier trials of the same agents
 cap: $20.00 (bench.cap)
 no trial started; once you have read the estimate, run it again with --yes to go on
 ```

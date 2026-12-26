@@ -453,3 +453,14 @@ test('Built with itself names the test changes made in spec pull requests', () =
   assert.match(tests, /#94(?!\d)/, `the sentence on spec pull requests does not name #94: ${tests}`);
   assert.match(tests, /one case|only case/i, `the sentence on spec pull requests does not say #94 is the one case so far: ${tests}`);
 });
+
+// P9/S-69 (REQ-5.7, D-98, D-119): the "What it covers" table has a row whose Stage is Benchmark and
+// whose command names `slicekit bench`.
+test('What it covers has a Benchmark row', () => {
+  const rows = section('What it covers').split('\n').filter((l) => l.trim().startsWith('|')).slice(2);
+  const cells = rows.map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+  const bench = cells.filter((c) => c[0] === 'Benchmark');
+  assert.equal(bench.length, 1, `What it covers has ${bench.length} Benchmark rows, not one`);
+  assert.match(bench[0][1] ?? '', /`slicekit bench[ `]/, `the Benchmark row names no slicekit bench command: ${bench[0].join(' | ')}`);
+  assert.ok((bench[0][2] ?? '').length > 0, 'the Benchmark row says what you get');
+});

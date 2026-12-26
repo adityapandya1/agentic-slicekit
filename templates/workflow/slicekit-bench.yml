@@ -1,0 +1,68 @@
+# slicekit: the opt-in scheduled new-model check (REQ-6.8, D-112, D-120). Written by
+# `slicekit workflow --write` only while bench.schedule is set. It runs `bench check --yes` on that
+# cron, with ANTHROPIC_API_KEY from a repository secret the team adds, and opens a pull request
+# holding only the new run file and the report. It sets no model: a person does, in a pull request.
+# Every action is pinned by SHA.
+name: slicekit-bench
+
+on:
+  schedule:
+    - cron: '{{cron}}'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: slicekit-bench
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: {{runsOn}}
+    timeout-minutes: 360
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@{{checkoutSha}} # {{checkoutTag}}
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@{{setupNodeSha}} # {{setupNodeTag}}
+        with:
+          node-version: 22
+      - name: Install
+        if: hashFiles('package-lock.json') != ''
+        run: npm ci
+      - name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code
+      # The key reaches the models API and Claude Code's trials through the environment only; the kit
+      # writes it to no file.
+      - name: New-model check
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: {{cli}} bench check --yes
+      - name: Open a pull request with the run file and the report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLICEKIT_RUNS: {{runsDir}}
+          SLICEKIT_REPORT: {{reportFile}}
+          SLICEKIT_BASE: {{defaultBranchItem}}
+        run: |
+          for f in "$SLICEKIT_RUNS" "$SLICEKIT_REPORT"; do
+            if [ -e "$f" ]; then git add -- "$f"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "no new run file: nothing to open"
+            exit 0
+          fi
+          branch="slicekit/bench-check-$GITHUB_RUN_ID"
+          git switch -c "$branch"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "chore(bench): new-model check run $GITHUB_RUN_ID"
+          gh auth setup-git
+          git push origin "$branch"
+          gh pr create --base "$SLICEKIT_BASE" --head "$branch" --title "chore(bench): new-model check" --body "The run file and the report from the scheduled new-model check. It sets no model; a person reads the report and sets the models in a pull request of their own."

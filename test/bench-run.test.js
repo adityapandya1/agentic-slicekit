@@ -607,3 +607,53 @@ test('on Windows a cli holding a double quote or a percent sign is refused befor
     assert.deepEqual(runFiles(p.root), [], 'no run file written');
   }
 });
+
+// P9/S-69 (issue #246, REQ-6.8, D-112): a model check killed at bench.timeout prints no JSON, so
+// what it spent is unknown. A wrapper around the stand-in, written beside it: a model-check run (a
+// `-p` run in a folder holding none of the task's files) of the model STANDIN_HANG_MODEL names never
+// exits; else it runs the stand-in. The check of the other model, run first, costs COST.
+const PROBE_HANG = `
+const fs = require('node:fs');
+const path = require('node:path');
+const argv = process.argv.slice(3);
+const at = argv.indexOf('--model');
+const model = at >= 0 ? argv[at + 1] : null;
+if (argv.includes('-p') && process.env.STANDIN_HANG_MODEL && model === process.env.STANDIN_HANG_MODEL && !fs.existsSync('test/greet.test.js')) {
+  fs.appendFileSync(process.argv[2], JSON.stringify({ argv, cwd: process.cwd(), files: [] }) + '\\n');
+  setInterval(() => {}, 1000);
+} else {
+  require(path.join(__dirname, 'claude-standin.cjs'));
+}
+`;
+
+test('a model check killed at the timeout records an unknown cost and starts no trial', { timeout: 240000 }, () => {
+  const p = project({ bench: { cap: 100, trials: 1, timeout: 1 } });
+  const tools = path.dirname(p.log);
+  const script = path.join(tools, 'claude-probe-hang.cjs');
+  fs.writeFileSync(script, PROBE_HANG);
+  let program;
+  if (process.platform === 'win32') {
+    program = path.join(tools, 'claude-probe-hang.cmd');
+    fs.writeFileSync(program, `@"${process.execPath}" "${script}" "${p.log}" %*\r\n`);
+  } else {
+    program = path.join(tools, 'claude-probe-hang');
+    fs.writeFileSync(program, `#!/bin/sh\nexec "${process.execPath}" "${script}" "${p.log}" "$@"\n`, { mode: 0o755 });
+  }
+  const started = Date.now();
+  const r = bench(p, ['--models', 'opus,sonnet', '--yes'], { SLICEKIT_CLAUDE: program, STANDIN_HANG_MODEL: 'sonnet' });
+  assert.ok(Date.now() - started >= 60 * 1000, 'the run waited the 1 minute timeout');
+  assert.notEqual(r.code, 0, said(r));
+  assert.match(said(r), /sonnet/, 'the timed-out model is named');
+  assert.match(said(r), /timed out/, said(r));
+  assert.match(said(r), /cost is unknown/, said(r));
+  assert.equal(trialRuns(p.log).length, 0, 'no trial started');
+
+  const record = onlyRunFile(p.root);
+  assert.deepEqual(record.trials, [], 'no trial recorded');
+  const probe = (given) => (record.probes ?? []).find((x) => x.given === given);
+  assert.ok(probe('sonnet'), `the timed-out check is in probes: ${JSON.stringify(record.probes)}`);
+  assert.ok('costUsd' in probe('sonnet'), 'the timed-out check records its cost');
+  assert.equal(probe('sonnet').costUsd, null, 'the cost of the timed-out check is not recorded as 0');
+  assert.equal(probe('opus').costUsd, COST);
+  assert.equal(record.spentUsd, COST, 'the timed-out check adds nothing to the spend');
+});
