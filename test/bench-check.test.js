@@ -349,3 +349,25 @@ test('no file the check wrote holds the API key', () => {
     assert.ok(!fs.readFileSync(f).includes(Buffer.from(KEY)), `${f} holds the key`);
   }
 });
+
+// Review r3, H-2: a listed model or a current model from the `models` map that is not a model ID
+// is refused with exit 2 before any claude run, since the probe and the trials start claude
+// through cmd.exe on Windows.
+test('a listed or current model that is not a model ID is refused and runs no claude', () => {
+  const listed = project();
+  const crafted = 'claude-x"&calc';
+  const fixture = modelsFixture(listed, 200, listing([SONNET, crafted]));
+  const before = snapshot(listed.root);
+  const r = check(listed, ['--yes'], { SLICEKIT_MODELS_FIXTURE: fixture, ANTHROPIC_API_KEY: KEY });
+  assert.equal(r.code, 2, said(r));
+  assert.match(r.stderr, /not a model ID: claude-x"&calc/, 'the listed ID is named');
+  assert.equal(calls(listed.log).length, 0, 'no claude run, not even --version');
+  assert.deepEqual(snapshot(listed.root), before, 'no file written or changed');
+
+  const current = project({ models: { developer: 'claude-y"&echo' } });
+  const r2 = check(current, ['--model', NEW, '--yes']);
+  assert.equal(r2.code, 2, said(r2));
+  assert.match(r2.stderr, /not a model ID: claude-y"&echo/, 'the models entry is named');
+  assert.equal(calls(current.log).length, 0, 'no claude run, not even --version');
+  assert.deepEqual(runFiles(current.root), ['2026-11-01T00-00-00Z.json'], 'no run file written');
+});
