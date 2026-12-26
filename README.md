@@ -81,6 +81,7 @@ walkthrough on `examples/backend`, except the review's `verdict` line: it is the
 | Release | `/slicekit release` | the release record of a phase whose slices are merged, and the release pull request |
 | Operate | `/slicekit ops` | the triage of a symptom: the slices that touched its files and the runbook's first checks |
 | Audit | `/slicekit audit` | the claims of the spec and the runbook compared with the code, the tests and CI |
+| Benchmark | `slicekit bench pick`, `slicekit bench run`, `slicekit bench report`, `slicekit bench check` | each agent's model compared with others on the project's own tasks, a report with a suggested model, and a check of each new model; a person sets the models in a pull request |
 | Trace | `slicekit trace`, `slicekit impact`, `slicekit history`, `slicekit uncovered`, `slicekit shipped` | answers from the graph that `slicekit graph` builds from the kit's IDs and git |
 
 ## Quick start

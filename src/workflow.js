@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ConfigError, DEFAULT_RUNS_ON, DEFAULT_TIMEOUT_MINUTES, GITHUB_EXPRESSION, LINE_SEPARATOR, MATRIX_OS, shardErrors, shardRunnerErrors } from './config.js';
+import { CRON, ConfigError, DEFAULT_RUNS_ON, DEFAULT_TIMEOUT_MINUTES, GITHUB_EXPRESSION, LINE_SEPARATOR, MATRIX_OS, shardErrors, shardRunnerErrors } from './config.js';
 import { readText } from './fs.js';
 import { allSteps, docSteps } from './observability.js';
 import { kitPaths } from './paths.js';
@@ -18,6 +18,11 @@ export const PINS_PATH = fileURLToPath(new URL('../templates/workflow/pins.json'
 // Where the workflow lands in a repository, relative to its root.
 export const WORKFLOW_PATH = '.github/workflows/slicekit.yml';
 export const WORKFLOW_DRIFT = `${WORKFLOW_PATH} differs from the generator; run slicekit workflow --write to regenerate it`;
+// P9/S-69 (REQ-6.8, D-112, D-120): the opt-in scheduled new-model check, written only while
+// bench.schedule is set.
+export const BENCH_WORKFLOW_TEMPLATE = fileURLToPath(new URL('../templates/workflow/slicekit-bench.yml', import.meta.url));
+export const BENCH_WORKFLOW_PATH = '.github/workflows/slicekit-bench.yml';
+export const BENCH_WORKFLOW_DRIFT = `${BENCH_WORKFLOW_PATH} differs from the generator; run slicekit workflow --write to regenerate it`;
 
 const ACTIONS = { checkout: 'actions/checkout', setupNode: 'actions/setup-node', uploadArtifact: 'actions/upload-artifact', cache: 'actions/cache', setupJava: 'actions/setup-java' };
 const COMMAND_ORDER = ['test', 'lint', 'build', 'e2e'];
@@ -548,6 +553,36 @@ export function renderWorkflow(cfg, pins = loadPins(), { template = fs.readFileS
     out.push(fillFreeText(substitute(line, vars, VALUE_KEYS), free));
   }
   return out.join('\n');
+}
+
+// P9/S-69: the scheduled new-model check's workflow for bench.schedule, or null when it is unset. The
+// cron is checked to CRON's shape; the paths, the default branch and cli go through yamlScalar.
+const BENCH_VALUE_KEYS = ['cron', 'runsOn', 'runsDir', 'reportFile', 'defaultBranchItem', 'checkoutSha', 'checkoutTag', 'setupNodeSha', 'setupNodeTag'];
+export function renderBenchWorkflow(cfg, pins = loadPins(), { template = fs.readFileSync(BENCH_WORKFLOW_TEMPLATE, 'utf8') } = {}) {
+  const cron = cfg.bench?.schedule;
+  if (cron === undefined) return null;
+  if (typeof cron !== 'string' || !CRON.test(cron)) throw new Error('bench.schedule: must be a cron of five fields');
+  if (/[\r\n]/.test(cfg.cli)) throw new Error('cli: must be one line to render the workflow');
+  if (GITHUB_EXPRESSION.test(cfg.cli)) throw new Error('workflow: a command contains a GitHub expression; pass values through env:');
+  const v = checkPins(pins);
+  const vars = {
+    ...v,
+    cron,
+    runsOn: runsOnValue(cfg.ci?.runsOn),
+    runsDir: yamlScalar(`${cfg.docsRoot}/benchmark/runs`),
+    reportFile: yamlScalar(`${cfg.docsRoot}/benchmark/report.md`),
+    defaultBranchItem: yamlScalar(cfg.defaultBranch),
+  };
+  const free = { cli: cfg.cli, defaultBranch: cfg.defaultBranch };
+  return template.replace(/\r\n/g, '\n').split('\n').map((line) => fillFreeText(substitute(line, vars, BENCH_VALUE_KEYS), free)).join('\n');
+}
+
+// The rendered bench workflow (null when bench.schedule is unset) and the repository's copy (null when absent).
+export function benchWorkflowState(root, cfg, pins = loadPins()) {
+  const expected = renderBenchWorkflow(cfg, pins);
+  const file = path.join(root, BENCH_WORKFLOW_PATH);
+  const current = fs.existsSync(file) ? readText(file) : null;
+  return { file, expected, current };
 }
 
 // The observability steps of a repository (D-56): config's, then the rows of the steps table of its

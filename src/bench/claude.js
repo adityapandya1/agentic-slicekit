@@ -219,14 +219,16 @@ export async function runTrial({ model, cwd, prompt, env = process.env, permissi
 }
 
 // Checks Claude Code can run the model and finds the full ID it runs on: one short run in an empty
-// folder under the system's temporary folder. { ok, model, costUsd, error }.
+// folder under the system's temporary folder. { ok, model, costUsd, error, timedOut }.
+// P9/S-69 (issue #246): a check killed at the timeout printed no JSON, so its costUsd is null.
 export async function probeModel(given, env = process.env, { timeoutMs } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slicekit-probe-'));
   try {
     const r = await spawnClaude(['-p', '--model', given, '--output-format', 'json', '--max-turns', '1'], { cwd: dir, input: 'Reply with OK.', env, timeoutMs });
     const run = parseRun({ ...r, timeoutMs }, given);
-    if (run.isError || !run.model) return { ok: false, model: null, costUsd: run.costUsd, error: run.error || 'the run reported no model' };
-    return { ok: true, model: run.model, costUsd: run.costUsd, error: null };
+    if (run.timedOut) return { ok: false, model: null, costUsd: null, error: run.error, timedOut: true };
+    if (run.isError || !run.model) return { ok: false, model: null, costUsd: run.costUsd, error: run.error || 'the run reported no model', timedOut: false };
+    return { ok: true, model: run.model, costUsd: run.costUsd, error: null, timedOut: false };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

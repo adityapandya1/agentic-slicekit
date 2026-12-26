@@ -147,6 +147,28 @@ The first thing to check:
 - `stopped because the trial <task> <model> trial <n> timed out`: that trial took longer than `bench.timeout` minutes and was killed with every process it started. A killed run prints no cost, so the run file records its `costUsd` as `null` and `timedOut: true`, the run started no further trial, and every remaining trial is listed under `notRun`. The spend printed leaves out that trial's cost, and later estimates leave the trial out. Check the account's usage for what it spent. Raise `bench.timeout`, or run `claude -p --model <id>` in a copy of the task's files to see where it stops, then run again.
 - A run that stopped part way: the run file is written after each trial, so it holds the trials run and their spend up to the stop.
 - `the trial tool rule ... cannot be passed through cmd.exe`: on Windows, `commands.test` holds a double quote or a percent sign. Put the command in an npm script and set `commands.test` to `npm run <script>`.
+- `the model check of <id> timed out after <n> minutes and its cost is unknown`: the one-turn check run of that model took longer than `bench.timeout` and was killed. The run file records it under `probes` with `costUsd: null`, adds nothing to the spend for it, and holds no trial. Check the account's usage for what it spent, then run `claude -p --model <id> "hi"` to see where it stops.
+
+### Checking a new model
+
+`slicekit bench check` lists the models from Anthropic's models API with `ANTHROPIC_API_KEY` and runs each model with no row in the report against each agent's current model from the `models` map, on the confirmed tasks, through the same estimate, `--yes` and `bench.cap` as `bench run` (REQ-6.8, D-117). Without a key, name the model by hand: `slicekit bench check --model <id>`. It changes no `models` entry.
+
+To run it on a schedule in CI (D-112, D-120):
+
+1. Add the repository secret `ANTHROPIC_API_KEY`: on GitHub, Settings, Secrets and variables, Actions, New repository secret. The key is the team's; its usage is billed to the team's Anthropic account. The kit writes the key to no file.
+2. Set `bench.schedule` in `.slicekit/config.json` to a cron with five fields, such as `"bench": { "cap": 20, "schedule": "0 6 * * 1" }`. It needs `bench.cap`.
+3. Run `slicekit workflow --write`. It prints `created .github/workflows/slicekit-bench.yml`. Commit that file in a pull request.
+4. Allow the workflow to open pull requests: on GitHub, Settings, Actions, General, Workflow permissions, "Allow GitHub Actions to create and approve pull requests".
+
+Each scheduled run that wrote a run file opens a pull request from `slicekit/bench-check-<run id>` holding only the run files and the report. A person reads the report and sets any model with `slicekit models apply` in a pull request of their own. To stop the schedule, remove `bench.schedule`, delete `.github/workflows/slicekit-bench.yml` and commit both. <!-- slicekit:example -->
+
+The first thing to check:
+
+- `the models API answered 401: invalid x-api-key`: the key in the environment or the secret is wrong or revoked. The text after the status is the API's own message. Nothing was written and no trial started.
+- `ANTHROPIC_API_KEY is not set`: on a person's machine, export the key, or run `slicekit bench check --model <id>`. In CI, the repository secret is missing.
+- `the models API could not be reached`: the runner has no route to `api.anthropic.com`. The check calls nothing else besides the trials' Claude Code runs.
+- The scheduled run is green but opened no pull request: the listing held no new model, so no run file was written. Its log says `no new model`.
+- `git push` or `gh pr create` failed in the scheduled run: step 4 above is not set, or the default branch's rules block the bot's branch.
 
 ## Actions and who may take them
 
