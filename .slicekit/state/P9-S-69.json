@@ -1,6 +1,6 @@
 {
   "slice": "P9/S-69",
-  "state": "draft-pr",
+  "state": "in-review",
   "branch": null,
   "pr": {
     "number": 255,
@@ -43,7 +43,15 @@
     }
   ],
   "unfrozen": [],
-  "verdicts": [],
+  "verdicts": [
+    {
+      "round": 1,
+      "path": ".slicekit/reviews/P9-S-69-r1.md",
+      "blockers": 0,
+      "independent": false,
+      "headSha": "91875fb681b3e3ef9ac4407197fc5f96bca1db71"
+    }
+  ],
   "ci": null,
   "mergedAt": null,
   "handoff": null,
@@ -127,6 +135,20 @@
           "url": "https://github.com/adityapandya1/agentic-slicekit/pull/255",
           "headSha": "91875fb681b3e3ef9ac4407197fc5f96bca1db71",
           "title": "[P9/S-69] New-model check"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-12-26T10:17:15.475Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 1,
+          "path": ".slicekit/reviews/P9-S-69-r1.md",
+          "blockers": 0,
+          "independent": false
         }
       }
     }
