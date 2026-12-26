@@ -2,6 +2,18 @@
 
 Each version of slicekit on npm, newest first. A 0.x version may change how a command works.
 
+## 0.9.0
+
+Phase 9: Model benchmark.
+
+- P9/S-64 Models per role (#237)
+- P9/S-65 Task picker (#240)
+- P9/S-66 Runner (#244)
+- P9/S-67 Scorer (#250)
+- P9/S-68 Report (#253)
+- P9/S-69 New-model check (#255)
+- P9/S-70 Open issues (#234)
+
 ## 0.8.6
 
 - P9/S-68 Report (#253)
