@@ -165,7 +165,7 @@ the report gains a row for the new model.
 
 Cites: D-112, D-117.
 
-Enforced by: `test/bench-check.test.js`, with a stand-in for the models API. <!-- slicekit:pending P9/S-69 -->
+Enforced by: `test/bench-check.test.js`, with a stand-in for the models API.
 
 ## REQ-6.9 Keys and network
 
@@ -181,7 +181,7 @@ key's value.
 Cites: D-119, D-120, D-121.
 
 Enforced by: `test/bench-run.test.js`;
-`test/bench-check.test.js`. <!-- slicekit:pending P9/S-69 -->
+`test/bench-check.test.js`.
 
 ## REQ-6.10 Out of scope
 
