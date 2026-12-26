@@ -99,6 +99,16 @@
       "at": "2026-12-26T09:42:17.334Z",
       "by": "cli",
       "evidence": {}
+    },
+    {
+      "from": "building",
+      "to": "building",
+      "at": "2026-12-26T09:42:24.991Z",
+      "by": "cli",
+      "evidence": {
+        "amendCommit": "a2c99db9201214d57132cd932a96e3ff743eca3d",
+        "reason": "add issue #246: a model check killed at bench.timeout records an unknown cost (Done when 6 and its bench-run test)"
+      }
     }
   ]
 }
