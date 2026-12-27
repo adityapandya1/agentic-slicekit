@@ -1,6 +1,6 @@
 {
   "slice": "P3/S-35",
-  "state": "merged",
+  "state": "released",
   "branch": null,
   "pr": {
     "number": 76,
@@ -157,6 +157,15 @@
           "headSha": "1bb6ee89af43c1797c1781056a338a9fa854bb2f"
         },
         "source": "host"
+      }
+    },
+    {
+      "from": "merged",
+      "to": "released",
+      "at": "2026-12-27T22:21:30.431Z",
+      "by": "cli",
+      "evidence": {
+        "release": "docs/releases/P3.md"
       }
     }
   ]

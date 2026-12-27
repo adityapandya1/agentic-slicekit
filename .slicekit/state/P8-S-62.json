@@ -1,6 +1,6 @@
 {
   "slice": "P8/S-62",
-  "state": "merged",
+  "state": "released",
   "branch": null,
   "pr": {
     "number": 222,
@@ -291,6 +291,15 @@
           "headSha": "0a2277d7846e16c87d8ec439e424fc4d44e26534"
         },
         "source": "host"
+      }
+    },
+    {
+      "from": "merged",
+      "to": "released",
+      "at": "2026-12-27T22:22:10.563Z",
+      "by": "cli",
+      "evidence": {
+        "release": "docs/releases/P8.md"
       }
     }
   ]

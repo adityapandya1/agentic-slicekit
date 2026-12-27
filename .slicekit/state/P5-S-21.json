@@ -1,6 +1,6 @@
 {
   "slice": "P5/S-21",
-  "state": "merged",
+  "state": "released",
   "branch": null,
   "pr": {
     "number": 150,
@@ -300,6 +300,15 @@
           "headSha": "02b1fee57e7612e2b8deb14a8abb9f69a691ee7f"
         },
         "source": "host"
+      }
+    },
+    {
+      "from": "merged",
+      "to": "released",
+      "at": "2026-12-27T22:21:54.337Z",
+      "by": "cli",
+      "evidence": {
+        "release": "docs/releases/P5.md"
       }
     }
   ]
