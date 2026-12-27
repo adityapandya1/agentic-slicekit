@@ -1,8 +1,12 @@
 {
   "slice": "P9/S-72",
-  "state": "building",
+  "state": "draft-pr",
   "branch": null,
-  "pr": null,
+  "pr": {
+    "number": 268,
+    "url": "https://github.com/adityapandya1/agentic-slicekit/pull/268",
+    "headSha": "e229e76bb71e87afea8c2302abfd7911d9543e4d"
+  },
   "redCommit": "42858238a7e42c1d3a536b6a6d301d417b0b52db",
   "frozenTests": [
     {
@@ -49,6 +53,22 @@
       "at": "2026-12-27T20:44:49.604Z",
       "by": "cli",
       "evidence": {}
+    },
+    {
+      "from": "building",
+      "to": "draft-pr",
+      "at": "2026-12-27T20:46:20.168Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 268,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/268",
+          "headSha": "e229e76bb71e87afea8c2302abfd7911d9543e4d",
+          "title": "[P9/S-72] README status"
+        }
+      }
     }
   ]
 }
