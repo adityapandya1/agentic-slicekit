@@ -1,6 +1,6 @@
 {
   "slice": "P6/S-51",
-  "state": "merged",
+  "state": "released",
   "branch": null,
   "pr": {
     "number": 179,
@@ -229,6 +229,15 @@
           "headSha": "46486f18f3f5f9375d61db4a97d7f95bcdf86f2f"
         },
         "source": "host"
+      }
+    },
+    {
+      "from": "merged",
+      "to": "released",
+      "at": "2026-12-27T22:22:02.084Z",
+      "by": "cli",
+      "evidence": {
+        "release": "docs/releases/P6.md"
       }
     }
   ]

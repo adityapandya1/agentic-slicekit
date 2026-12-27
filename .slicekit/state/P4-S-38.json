@@ -1,6 +1,6 @@
 {
   "slice": "P4/S-38",
-  "state": "merged",
+  "state": "released",
   "branch": null,
   "pr": {
     "number": 95,
@@ -142,6 +142,15 @@
           "headSha": "3b8b402f6f33c2b02b5a65fa94b3b67563a2c23b"
         },
         "source": "host"
+      }
+    },
+    {
+      "from": "merged",
+      "to": "released",
+      "at": "2026-12-27T22:21:44.521Z",
+      "by": "cli",
+      "evidence": {
+        "release": "docs/releases/P4.md"
       }
     }
   ]

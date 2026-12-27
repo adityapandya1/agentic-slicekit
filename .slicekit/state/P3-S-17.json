@@ -1,6 +1,6 @@
 {
   "slice": "P3/S-17",
-  "state": "merged",
+  "state": "released",
   "branch": null,
   "pr": {
     "number": 36,
@@ -131,6 +131,15 @@
           "headSha": "dbadbf3053daa18ad987bafab78e249576a98dac",
           "url": "https://github.com/adityapandya1/agentic-slicekit/pull/36"
         }
+      }
+    },
+    {
+      "from": "merged",
+      "to": "released",
+      "at": "2026-12-27T22:21:30.378Z",
+      "by": "cli",
+      "evidence": {
+        "release": "docs/releases/P3.md"
       }
     }
   ]

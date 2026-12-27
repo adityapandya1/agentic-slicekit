@@ -1,6 +1,6 @@
 {
   "slice": "P6/S-54",
-  "state": "merged",
+  "state": "released",
   "branch": null,
   "pr": {
     "number": 186,
@@ -284,6 +284,15 @@
           "headSha": "5cced69bbd5966eb9192408f8c7dd61d70fe2ac1"
         },
         "source": "host"
+      }
+    },
+    {
+      "from": "merged",
+      "to": "released",
+      "at": "2026-12-27T22:22:02.100Z",
+      "by": "cli",
+      "evidence": {
+        "release": "docs/releases/P6.md"
       }
     }
   ]
