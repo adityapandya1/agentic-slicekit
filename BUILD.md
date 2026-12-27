@@ -27,9 +27,10 @@ Spec: `docs/spec/`. Decisions: `docs/decisions.md`. Slice files: `docs/phases/`.
 | S-69 | New-model check | F | [S-69-new-model-check.md](docs/phases/P9-model-benchmark/S-69-new-model-check.md) | Done |
 | S-70 | Open issues | G | [S-70-open-issues.md](docs/phases/P9-model-benchmark/S-70-open-issues.md) | Done |
 | S-71 | Comment-only catch | H | [S-71-comment-only-catch.md](docs/phases/P9-model-benchmark/S-71-comment-only-catch.md) | Todo |
+| S-72 | README status | I | [S-72-readme-status.md](docs/phases/P9-model-benchmark/S-72-readme-status.md) | Todo |
 
-**Order:** G; A; B; C; D; E; F; H
+**Order:** G; A; B; C; D; E; F; H; I
 
-S-70 (G) runs first, alone: it fixes the issues open at the start of the phase and rewrites `docs/guide/slicekit-guide.html` through the intake, specify and branch pages. The six benchmark slices then run one after another. Each adds or changes a command and its guide page, so each rewrites `docs/guide/slicekit-guide.html`, and S-65 to S-69 all change `src/cli/bench.js`. Each also needs the one before it: the runner runs the picker's tasks, the scorer scores the runner's trials, the report reads the scored run files, and the check runs the runner and regenerates the report. S-64 (A) comes first because it adds the config keys' validation that S-66 and S-69 extend. S-71 (H) was added after S-69 merged, for issue #242 in the task picker's planter.
+S-70 (G) runs first, alone: it fixes the issues open at the start of the phase and rewrites `docs/guide/slicekit-guide.html` through the intake, specify and branch pages. The six benchmark slices then run one after another. Each adds or changes a command and its guide page, so each rewrites `docs/guide/slicekit-guide.html`, and S-65 to S-69 all change `src/cli/bench.js`. Each also needs the one before it: the runner runs the picker's tasks, the scorer scores the runner's trials, the report reads the scored run files, and the check runs the runner and regenerates the report. S-64 (A) comes first because it adds the config keys' validation that S-66 and S-69 extend. S-71 (H) was added after S-69 merged, for issue #242 in the task picker's planter. S-72 (I) was added after the P9 release record, for the README status, which still said phases 1 to 5 work.
 
 <!-- slicekit:generated:end -->
