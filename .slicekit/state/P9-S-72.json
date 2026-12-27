@@ -1,0 +1,47 @@
+{
+  "slice": "P9/S-72",
+  "state": "tests-red",
+  "branch": null,
+  "pr": null,
+  "redCommit": "42858238a7e42c1d3a536b6a6d301d417b0b52db",
+  "frozenTests": [
+    {
+      "file": "test/readme.test.js",
+      "name": "the status names what phases 6 to 9 added"
+    },
+    {
+      "file": "test/readme.test.js",
+      "name": "the status gives no phase count older than the last phase"
+    }
+  ],
+  "unfrozen": [],
+  "verdicts": [],
+  "ci": null,
+  "mergedAt": null,
+  "handoff": null,
+  "history": [
+    {
+      "from": "todo",
+      "to": "tests-red",
+      "at": "2026-12-27T20:44:49.149Z",
+      "by": "cli",
+      "evidence": {
+        "commit": "42858238a7e42c1d3a536b6a6d301d417b0b52db",
+        "testExit": 1,
+        "tests": [
+          "test/readme.test.js"
+        ],
+        "frozen": [
+          {
+            "file": "test/readme.test.js",
+            "name": "the status names what phases 6 to 9 added"
+          },
+          {
+            "file": "test/readme.test.js",
+            "name": "the status gives no phase count older than the last phase"
+          }
+        ]
+      }
+    }
+  ]
+}
