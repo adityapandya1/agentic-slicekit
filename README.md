@@ -116,7 +116,7 @@ from a clone of this repository.
 <details>
 <summary>Status: preview</summary>
 
-Phases 1 to 5 work. Phases 1 and 2 are intake, specify, the gap scan, plan, the build from red
+Phases 1 to 9 work. Phases 1 and 2 are intake, specify, the gap scan, plan, the build from red
 tests to green, the review loop, the independent review and `/slicekit build --parallel`. Phase 3
 is the traceability graph (`graph`), its queries (`trace`, `impact`, `history`, `uncovered` and
 `shipped`), its views (`visualize`), and workspaces that let the graph span several repositories;
@@ -127,6 +127,16 @@ up as a pull request, and declined should-haves can go to Jira. Phase 5 is `rele
 record of a phase), `ops` (the triage of a symptom), `audit` (the claims of the spec and the
 runbook against the code), observability steps in CI, and two more examples, `examples/fullstack`
 and `examples/data`.
+
+Phase 6 is polish: it closed the issues open at the time, each phase now ships as one minor
+version, and the user guide has one source, the pages under `docs/guide/`, from which its web page
+is generated. Phase 7 is `brief`, which interviews a person who has only an idea and writes a brief
+that `intake` takes as its source. Phase 8 is a lighter loop: `BUILD.md` is no longer in the merge
+path, a review budget ends in a person's choice, tests are frozen by name, a quick lane builds a
+slice that changes no code, and `next` prints and runs the one next step from files, so `/loop` can
+drive the build. Phase 9 is the model benchmark: `bench`, through `bench pick`, `bench run`,
+`bench report` and `bench check`, compares each agent's model on the project's own tasks under a
+spending cap, and `models apply` writes the models a person sets; the kit never sets a model itself.
 
 The kit is on npm as a preview from 0.1.1. Versions from 0.3.0 are published from CI, each with a
 provenance attestation; the versions before it carry none. It needs Node 22 or later and git, and

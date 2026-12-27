@@ -1,0 +1,154 @@
+{
+  "slice": "P9/S-72",
+  "state": "ready",
+  "branch": null,
+  "pr": {
+    "number": 268,
+    "url": "https://github.com/adityapandya1/agentic-slicekit/pull/268",
+    "headSha": "e229e76bb71e87afea8c2302abfd7911d9543e4d"
+  },
+  "redCommit": "42858238a7e42c1d3a536b6a6d301d417b0b52db",
+  "frozenTests": [
+    {
+      "file": "test/readme.test.js",
+      "name": "the status names what phases 6 to 9 added"
+    },
+    {
+      "file": "test/readme.test.js",
+      "name": "the status gives no phase count older than the last phase"
+    }
+  ],
+  "unfrozen": [],
+  "verdicts": [
+    {
+      "round": 1,
+      "path": ".slicekit/reviews/P9-S-72-r1.md",
+      "blockers": 0,
+      "independent": false,
+      "headSha": "e229e76bb71e87afea8c2302abfd7911d9543e4d"
+    },
+    {
+      "round": 2,
+      "path": ".slicekit/reviews/P9-S-72i-r2.md",
+      "blockers": 0,
+      "independent": true,
+      "headSha": "e229e76bb71e87afea8c2302abfd7911d9543e4d"
+    }
+  ],
+  "ci": {
+    "sha": "eb580ba4157d86d23ab139a7730a513750419c27",
+    "status": "success",
+    "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/52171513495"
+  },
+  "mergedAt": null,
+  "handoff": null,
+  "history": [
+    {
+      "from": "todo",
+      "to": "tests-red",
+      "at": "2026-12-27T20:44:49.149Z",
+      "by": "cli",
+      "evidence": {
+        "commit": "42858238a7e42c1d3a536b6a6d301d417b0b52db",
+        "testExit": 1,
+        "tests": [
+          "test/readme.test.js"
+        ],
+        "frozen": [
+          {
+            "file": "test/readme.test.js",
+            "name": "the status names what phases 6 to 9 added"
+          },
+          {
+            "file": "test/readme.test.js",
+            "name": "the status gives no phase count older than the last phase"
+          }
+        ]
+      }
+    },
+    {
+      "from": "tests-red",
+      "to": "building",
+      "at": "2026-12-27T20:44:49.604Z",
+      "by": "cli",
+      "evidence": {}
+    },
+    {
+      "from": "building",
+      "to": "draft-pr",
+      "at": "2026-12-27T20:46:20.168Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 268,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/268",
+          "headSha": "e229e76bb71e87afea8c2302abfd7911d9543e4d",
+          "title": "[P9/S-72] README status"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-12-27T20:47:21.060Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 1,
+          "path": ".slicekit/reviews/P9-S-72-r1.md",
+          "blockers": 0,
+          "independent": false
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "ci-green",
+      "at": "2026-12-27T21:05:08.720Z",
+      "by": "cli",
+      "evidence": {
+        "ci": {
+          "status": "success",
+          "sha": "02894a22d51cd7d6129c6ba8da8c5acc332515bb",
+          "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/52169240493"
+        }
+      }
+    },
+    {
+      "from": "ci-green",
+      "to": "in-review",
+      "at": "2026-12-27T21:06:19.792Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 2,
+          "path": ".slicekit/reviews/P9-S-72i-r2.md",
+          "blockers": 0,
+          "independent": true
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "ci-green",
+      "at": "2026-12-27T21:07:19.654Z",
+      "by": "cli",
+      "evidence": {
+        "ci": {
+          "status": "success",
+          "sha": "eb580ba4157d86d23ab139a7730a513750419c27",
+          "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/52171513495"
+        }
+      }
+    },
+    {
+      "from": "ci-green",
+      "to": "ready",
+      "at": "2026-12-27T21:07:21.324Z",
+      "by": "cli",
+      "evidence": {}
+    }
+  ]
+}
