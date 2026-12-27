@@ -2,6 +2,10 @@
 
 Each version of slicekit on npm, newest first. A 0.x version may change how a command works.
 
+## 0.9.1
+
+- P9/S-71 Comment-only catch (#264)
+
 ## 0.9.0
 
 Phase 9: Model benchmark.
