@@ -1,0 +1,47 @@
+{
+  "slice": "P9/S-71",
+  "state": "tests-red",
+  "branch": null,
+  "pr": null,
+  "redCommit": "74533e0b22fc7bbd4825ef4077ba2b1c398d778a",
+  "frozenTests": [
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "a catch whose body holds only a comment gets no swallowed error and the next catch with code gets it"
+    },
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "a swallowed error removes the code of a catch that holds a comment and a statement"
+    }
+  ],
+  "unfrozen": [],
+  "verdicts": [],
+  "ci": null,
+  "mergedAt": null,
+  "handoff": null,
+  "history": [
+    {
+      "from": "todo",
+      "to": "tests-red",
+      "at": "2026-12-27T08:55:27.486Z",
+      "by": "cli",
+      "evidence": {
+        "commit": "74533e0b22fc7bbd4825ef4077ba2b1c398d778a",
+        "testExit": 1,
+        "tests": [
+          "test/bench-pick.test.js"
+        ],
+        "frozen": [
+          {
+            "file": "test/bench-pick.test.js",
+            "name": "a catch whose body holds only a comment gets no swallowed error and the next catch with code gets it"
+          },
+          {
+            "file": "test/bench-pick.test.js",
+            "name": "a swallowed error removes the code of a catch that holds a comment and a statement"
+          }
+        ]
+      }
+    }
+  ]
+}
