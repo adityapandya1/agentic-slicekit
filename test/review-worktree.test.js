@@ -6,7 +6,19 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { git } from '../src/git.js';
-import { building, cli, green, reviewWorktree } from './helpers/build-flow.js';
+import { building, cli, green, reviewWorktree, stateIn, vpath } from './helpers/build-flow.js';
+import {
+  REVIEW_BRANCH,
+  fwd,
+  greenAfterTwoRounds,
+  independent,
+  independentFile,
+  liveHeadIsOrigin,
+  originTip,
+  reviewDir,
+  reviewStart,
+  verdictText,
+} from './helpers/review-fixture.js';
 
 const REVIEW = '.worktrees/review-P1-S-01';
 
@@ -26,6 +38,51 @@ test('build verdict on a detached review worktree names review start and the pul
     const s = await cli(p.root, ['build', 'sync', 'P1/S-01', '--worktree', REVIEW], p.env);
     assert.equal(s.code, 1, s.stdout);
     assert.equal(s.stderr, want);
+  } finally {
+    p.cleanup();
+  }
+});
+
+// ---- P9/S-73 (issue #260): the review worktree is made under the main checkout wherever review start runs ----
+
+// REQ-2.8
+test('review start run from a slice worktree creates the review worktree under the main checkout', async () => {
+  const p = await greenAfterTwoRounds();
+  try {
+    const dir = reviewDir(p);
+    liveHeadIsOrigin(p);
+    // Run from the slice's build worktree, not from the main checkout.
+    const r = await cli(p.wt, ['review', 'start', '1'], p.env);
+    assert.equal(r.code, 0, r.stderr);
+    assert.ok(r.stdout.startsWith(`slice P1/S-01\nworktree ${fwd(dir)}\nround 3\n`), r.stdout);
+    assert.ok(fs.existsSync(dir), `${dir} is missing`);
+    assert.ok(!fs.existsSync(path.join(p.wt, '.worktrees', 'review-P1-S-01')), 'no review worktree under the build worktree');
+    assert.equal(git(dir, ['rev-parse', '--abbrev-ref', 'HEAD']), REVIEW_BRANCH);
+    assert.equal(git(dir, ['rev-parse', 'HEAD']), originTip(p));
+
+    // The independent verdict from that worktree is recorded there.
+    const v = await independent(p, independentFile(p, 3, verdictText('APPROVE')), dir);
+    assert.equal(v.code, 0, v.stderr);
+    const st = stateIn(dir);
+    assert.equal(st.verdicts.at(-1).independent, true);
+    assert.equal(st.verdicts.at(-1).round, 3);
+  } finally {
+    p.cleanup();
+  }
+});
+
+// REQ-2.8
+test('review start run from the main checkout still creates the review worktree there', async () => {
+  const p = await greenAfterTwoRounds();
+  try {
+    const dir = reviewDir(p);
+    const r = await reviewStart(p);
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(r.stdout, `slice P1/S-01\nworktree ${fwd(dir)}\nround 3\nverdict ${vpath(p.root, 'P1-S-01i-r3.md')}\n`);
+    assert.ok(fs.existsSync(dir), `${dir} is missing`);
+    assert.ok(!fs.existsSync(path.join(p.wt, '.worktrees', 'review-P1-S-01')), 'no review worktree under the build worktree');
+    assert.equal(git(dir, ['rev-parse', '--abbrev-ref', 'HEAD']), REVIEW_BRANCH);
+    assert.equal(git(dir, ['rev-parse', 'HEAD']), originTip(p));
   } finally {
     p.cleanup();
   }

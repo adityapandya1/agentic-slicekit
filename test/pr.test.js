@@ -1,3 +1,4 @@
+// REQ-2.6, REQ-2.10: the kit opens pull requests; build pr refuses a slice whose own pending markers remain.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -445,6 +446,48 @@ test('build pr names the changed runbook sections in the body', async () => {
     const opened = await p.pr();
     assert.equal(opened.code, 0, opened.stderr);
     assert.ok(readPr(p.host, 1).body.includes(`**Runbook:** changed: docs/runbook.md (${heading})\n`), readPr(p.host, 1).body);
+  } finally {
+    p.cleanup();
+  }
+});
+
+// ---- build pr and the slice's own pending markers (P9/S-73, issue #261, REQ-2.6) ----
+
+// A doc on the slice branch whose third line carries a pending marker naming `slice`.
+const PENDING_DOC = 'docs/later.md';
+const pendingDoc = (slice) => `# Later\n\nThe thing will live in \`src/later.js\`. <!-- slicekit:pending ${slice} -->\n`;
+
+// REQ-2.6
+test("build pr refuses while the slice's own pending marker remains and names its file and line", async () => {
+  const p = await green();
+  try {
+    fs.writeFileSync(path.join(p.wt, ...PENDING_DOC.split('/')), pendingDoc('P1/S-01'));
+    commitIn(p.wt, 'docs(P1/S-01): later\n\nSlice: P1/S-01');
+    const head = git(p.wt, ['rev-parse', 'HEAD']);
+
+    const refused = await p.pr();
+    assert.equal(refused.code, 1, refused.stdout);
+    assert.ok(refused.stderr.includes(`${PENDING_DOC}:3`), refused.stderr);
+    assert.ok(refused.stderr.includes('P1/S-01'), refused.stderr);
+    assert.deepEqual(prCalls(p.host), [], 'no pull request is opened');
+    assert.equal(git(p.wt, ['rev-parse', 'HEAD']), head);
+    assert.equal(stateIn(p.wt).state, 'building');
+  } finally {
+    p.cleanup();
+  }
+});
+
+// REQ-2.6
+test('a pending marker naming another slice does not stop build pr', async () => {
+  const p = await green();
+  try {
+    fs.writeFileSync(path.join(p.wt, ...PENDING_DOC.split('/')), pendingDoc('P7/S-03'));
+    commitIn(p.wt, 'docs(P1/S-01): later\n\nSlice: P1/S-01');
+
+    const opened = await p.pr();
+    assert.equal(opened.code, 0, opened.stderr);
+    assert.equal(prCalls(p.host).filter((c) => c.op === 'openPullRequest').length, 1);
+    assert.equal(stateIn(p.wt).state, 'draft-pr');
   } finally {
     p.cleanup();
   }
