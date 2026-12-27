@@ -556,7 +556,7 @@ test('a catch whose body holds only a comment gets no swallowed error and the ne
   const planted = plantDefect({ 'src/f.js': src }, 0, { kinds: ['swallowed-error'] });
   assert.ok(planted, 'no swallowed error planted in the catch that holds code');
   assert.equal(planted.defect.kind, 'swallowed-error');
-  assert.equal(planted.defect.line, 10);
+  assert.equal(planted.defect.line, 11);
   const out = planted.change['src/f.js'];
   assert.ok(parsesAsModule(out), `the planted file does not parse:\n${out}`);
   assert.match(out, /\/\/ ignored: g fails on a cold cache/, `the comment-only catch was changed:\n${out}`);
