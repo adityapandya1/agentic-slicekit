@@ -26,7 +26,7 @@ Spec: `docs/spec/`. Decisions: `docs/decisions.md`. Slice files: `docs/phases/`.
 | S-68 | Report | E | [S-68-report.md](docs/phases/P9-model-benchmark/S-68-report.md) | Done |
 | S-69 | New-model check | F | [S-69-new-model-check.md](docs/phases/P9-model-benchmark/S-69-new-model-check.md) | Done |
 | S-70 | Open issues | G | [S-70-open-issues.md](docs/phases/P9-model-benchmark/S-70-open-issues.md) | Done |
-| S-71 | Comment-only catch | H | [S-71-comment-only-catch.md](docs/phases/P9-model-benchmark/S-71-comment-only-catch.md) | Todo |
+| S-71 | Comment-only catch | H | [S-71-comment-only-catch.md](docs/phases/P9-model-benchmark/S-71-comment-only-catch.md) | Done |
 | S-72 | README status | I | [S-72-readme-status.md](docs/phases/P9-model-benchmark/S-72-readme-status.md) | Todo |
 
 **Order:** G; A; B; C; D; E; F; H; I

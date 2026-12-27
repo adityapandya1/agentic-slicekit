@@ -231,7 +231,8 @@ const PLANTERS = {
         }
         if (depth <= 0) break;
       }
-      if (end < 0 || end === i + 1) continue;
+      // A body of only comment or blank lines is blank in the masked copy: skip it as empty (#242).
+      if (end < 0 || code.slice(i + 1, end).every((l) => /^\s*$/.test(l))) continue;
       lines.splice(i + 1, end - i - 1);
       return { text: lines.join('\n'), line: i + 1 };
     }
