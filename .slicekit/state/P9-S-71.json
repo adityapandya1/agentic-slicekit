@@ -1,0 +1,170 @@
+{
+  "slice": "P9/S-71",
+  "state": "ready",
+  "branch": null,
+  "pr": {
+    "number": 264,
+    "url": "https://github.com/adityapandya1/agentic-slicekit/pull/264",
+    "headSha": "b42eb1bcc269d6c06aae675791b83e5eb87c994f"
+  },
+  "redCommit": "74533e0b22fc7bbd4825ef4077ba2b1c398d778a",
+  "frozenTests": [
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "a catch whose body holds only a comment gets no swallowed error and the next catch with code gets it"
+    },
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "a swallowed error removes the code of a catch that holds a comment and a statement"
+    }
+  ],
+  "unfrozen": [
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "a catch whose body holds only a comment gets no swallowed error and the next catch with code gets it"
+    }
+  ],
+  "verdicts": [
+    {
+      "round": 1,
+      "path": ".slicekit/reviews/P9-S-71-r1.md",
+      "blockers": 0,
+      "independent": false,
+      "headSha": "b42eb1bcc269d6c06aae675791b83e5eb87c994f"
+    },
+    {
+      "round": 2,
+      "path": ".slicekit/reviews/P9-S-71i-r2.md",
+      "blockers": 0,
+      "independent": true,
+      "headSha": "b42eb1bcc269d6c06aae675791b83e5eb87c994f"
+    }
+  ],
+  "ci": {
+    "sha": "860f458b9996e3ed8c39329cab77e83b4cf4eb1e",
+    "status": "success",
+    "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/52095120671"
+  },
+  "mergedAt": null,
+  "handoff": null,
+  "history": [
+    {
+      "from": "todo",
+      "to": "tests-red",
+      "at": "2026-12-27T08:55:27.486Z",
+      "by": "cli",
+      "evidence": {
+        "commit": "74533e0b22fc7bbd4825ef4077ba2b1c398d778a",
+        "testExit": 1,
+        "tests": [
+          "test/bench-pick.test.js"
+        ],
+        "frozen": [
+          {
+            "file": "test/bench-pick.test.js",
+            "name": "a catch whose body holds only a comment gets no swallowed error and the next catch with code gets it"
+          },
+          {
+            "file": "test/bench-pick.test.js",
+            "name": "a swallowed error removes the code of a catch that holds a comment and a statement"
+          }
+        ]
+      }
+    },
+    {
+      "from": "tests-red",
+      "to": "building",
+      "at": "2026-12-27T08:55:28.452Z",
+      "by": "cli",
+      "evidence": {}
+    },
+    {
+      "from": "building",
+      "to": "building",
+      "at": "2026-12-27T09:00:18.583Z",
+      "by": "cli",
+      "evidence": {
+        "unfreeze": "test/bench-pick.test.js » a catch whose body holds only a comment gets no swallowed error and the next catch with code gets it",
+        "amendCommit": "5fb02ff2a6431251a3d2424855e6a787661a435f",
+        "reason": "the test expected planted line 10; the catch that holds code is on line 11 of its source"
+      }
+    },
+    {
+      "from": "building",
+      "to": "draft-pr",
+      "at": "2026-12-27T09:16:18.657Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 264,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/264",
+          "headSha": "b42eb1bcc269d6c06aae675791b83e5eb87c994f",
+          "title": "[P9/S-71] Comment-only catch"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-12-27T09:18:51.965Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 1,
+          "path": ".slicekit/reviews/P9-S-71-r1.md",
+          "blockers": 0,
+          "independent": false
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "ci-green",
+      "at": "2026-12-27T10:28:00.618Z",
+      "by": "cli",
+      "evidence": {
+        "ci": {
+          "status": "success",
+          "sha": "f84a004134d1214cf9fd34fac8b976ccd2396392",
+          "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/52087091842"
+        }
+      }
+    },
+    {
+      "from": "ci-green",
+      "to": "in-review",
+      "at": "2026-12-27T10:29:48.308Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 2,
+          "path": ".slicekit/reviews/P9-S-71i-r2.md",
+          "blockers": 0,
+          "independent": true
+        }
+      }
+    },
+    {
+      "from": "in-review",
+      "to": "ci-green",
+      "at": "2026-12-27T10:31:16.903Z",
+      "by": "cli",
+      "evidence": {
+        "ci": {
+          "status": "success",
+          "sha": "860f458b9996e3ed8c39329cab77e83b4cf4eb1e",
+          "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/52095120671"
+        }
+      }
+    },
+    {
+      "from": "ci-green",
+      "to": "ready",
+      "at": "2026-12-27T10:31:18.349Z",
+      "by": "cli",
+      "evidence": {}
+    }
+  ]
+}
