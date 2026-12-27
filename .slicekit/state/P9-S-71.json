@@ -1,8 +1,12 @@
 {
   "slice": "P9/S-71",
-  "state": "building",
+  "state": "draft-pr",
   "branch": null,
-  "pr": null,
+  "pr": {
+    "number": 264,
+    "url": "https://github.com/adityapandya1/agentic-slicekit/pull/264",
+    "headSha": "b42eb1bcc269d6c06aae675791b83e5eb87c994f"
+  },
   "redCommit": "74533e0b22fc7bbd4825ef4077ba2b1c398d778a",
   "frozenTests": [
     {
@@ -64,6 +68,22 @@
         "unfreeze": "test/bench-pick.test.js » a catch whose body holds only a comment gets no swallowed error and the next catch with code gets it",
         "amendCommit": "5fb02ff2a6431251a3d2424855e6a787661a435f",
         "reason": "the test expected planted line 10; the catch that holds code is on line 11 of its source"
+      }
+    },
+    {
+      "from": "building",
+      "to": "draft-pr",
+      "at": "2026-12-27T09:16:18.657Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 264,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/264",
+          "headSha": "b42eb1bcc269d6c06aae675791b83e5eb87c994f",
+          "title": "[P9/S-71] Comment-only catch"
+        }
       }
     }
   ]
