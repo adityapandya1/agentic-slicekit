@@ -14,6 +14,24 @@ Spec: `docs/spec/`. Decisions: `docs/decisions.md`. Slice files: `docs/phases/`.
 - Phase 6 — Polish: 5 slices, all merged; slice files in `docs/phases/P6-polish/`.
 - Phase 7 — Start from an idea: 2 slices, all merged; slice files in `docs/phases/P7-brief/`.
 - Phase 8 — Lighter loop: 6 slices, all merged; slice files in `docs/phases/P8-lighter-loop/`.
-- Phase 9 — Model benchmark: 9 slices, all merged; slice files in `docs/phases/P9-model-benchmark/`.
+
+## Phase 9 — Model benchmark
+
+| Slice | Name | Group | Slice file | Status |
+|---|---|---|---|---|
+| S-64 | Models per role | A | [S-64-models-per-role.md](docs/phases/P9-model-benchmark/S-64-models-per-role.md) | Done |
+| S-65 | Task picker | B | [S-65-task-picker.md](docs/phases/P9-model-benchmark/S-65-task-picker.md) | Done |
+| S-66 | Runner | C | [S-66-runner.md](docs/phases/P9-model-benchmark/S-66-runner.md) | Done |
+| S-67 | Scorer | D | [S-67-scorer.md](docs/phases/P9-model-benchmark/S-67-scorer.md) | Done |
+| S-68 | Report | E | [S-68-report.md](docs/phases/P9-model-benchmark/S-68-report.md) | Done |
+| S-69 | New-model check | F | [S-69-new-model-check.md](docs/phases/P9-model-benchmark/S-69-new-model-check.md) | Done |
+| S-70 | Open issues | G | [S-70-open-issues.md](docs/phases/P9-model-benchmark/S-70-open-issues.md) | Done |
+| S-71 | Comment-only catch | H | [S-71-comment-only-catch.md](docs/phases/P9-model-benchmark/S-71-comment-only-catch.md) | Done |
+| S-72 | README status | I | [S-72-readme-status.md](docs/phases/P9-model-benchmark/S-72-readme-status.md) | Done |
+| S-73 | Loop fixes | J | [S-73-loop-fixes.md](docs/phases/P9-model-benchmark/S-73-loop-fixes.md) | Todo |
+
+**Order:** G; A; B; C; D; E; F; H; I; J
+
+S-70 (G) runs first, alone: it fixes the issues open at the start of the phase and rewrites `docs/guide/slicekit-guide.html` through the intake, specify and branch pages. The six benchmark slices then run one after another. Each adds or changes a command and its guide page, so each rewrites `docs/guide/slicekit-guide.html`, and S-65 to S-69 all change `src/cli/bench.js`. Each also needs the one before it: the runner runs the picker's tasks, the scorer scores the runner's trials, the report reads the scored run files, and the check runs the runner and regenerates the report. S-64 (A) comes first because it adds the config keys' validation that S-66 and S-69 extend. S-71 (H) was added after S-69 merged, for issue #242 in the task picker's planter. S-72 (I) was added after the P9 release record, for the README status, which still said phases 1 to 5 work. S-73 (J) was added after it, for issues #260, #261 and #262 found while building S-69.
 
 <!-- slicekit:generated:end -->
