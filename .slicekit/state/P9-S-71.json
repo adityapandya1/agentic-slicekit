@@ -1,6 +1,6 @@
 {
   "slice": "P9/S-71",
-  "state": "draft-pr",
+  "state": "in-review",
   "branch": null,
   "pr": {
     "number": 264,
@@ -24,7 +24,15 @@
       "name": "a catch whose body holds only a comment gets no swallowed error and the next catch with code gets it"
     }
   ],
-  "verdicts": [],
+  "verdicts": [
+    {
+      "round": 1,
+      "path": ".slicekit/reviews/P9-S-71-r1.md",
+      "blockers": 0,
+      "independent": false,
+      "headSha": "b42eb1bcc269d6c06aae675791b83e5eb87c994f"
+    }
+  ],
   "ci": null,
   "mergedAt": null,
   "handoff": null,
@@ -83,6 +91,20 @@
           "url": "https://github.com/adityapandya1/agentic-slicekit/pull/264",
           "headSha": "b42eb1bcc269d6c06aae675791b83e5eb87c994f",
           "title": "[P9/S-71] Comment-only catch"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-12-27T09:18:51.965Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 1,
+          "path": ".slicekit/reviews/P9-S-71-r1.md",
+          "blockers": 0,
+          "independent": false
         }
       }
     }
