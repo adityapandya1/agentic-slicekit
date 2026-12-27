@@ -1,6 +1,6 @@
 {
   "slice": "P2/S-27",
-  "state": "merged",
+  "state": "released",
   "branch": null,
   "pr": {
     "number": 26,
@@ -29,6 +29,15 @@
           "title": "[P2/S-27] Faster git hooks, and the Windows test time"
         },
         "mergedAt": "2026-10-29T18:06:04Z"
+      }
+    },
+    {
+      "from": "merged",
+      "to": "released",
+      "at": "2026-12-27T22:21:20.833Z",
+      "by": "cli",
+      "evidence": {
+        "release": "docs/releases/P2.md"
       }
     }
   ]

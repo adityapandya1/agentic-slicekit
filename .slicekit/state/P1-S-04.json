@@ -1,6 +1,6 @@
 {
   "slice": "P1/S-04",
-  "state": "merged",
+  "state": "released",
   "branch": null,
   "pr": {
     "number": 4,
@@ -27,6 +27,15 @@
           "headSha": "ae5c79db4b407dd29d71796d2df1a84606585fb5"
         },
         "mergedAt": "2026-10-24T13:18:29Z"
+      }
+    },
+    {
+      "from": "merged",
+      "to": "released",
+      "at": "2026-12-27T22:21:07.003Z",
+      "by": "cli",
+      "evidence": {
+        "release": "docs/releases/P1.md"
       }
     }
   ]

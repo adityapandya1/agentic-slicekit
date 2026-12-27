@@ -1,6 +1,6 @@
 {
   "slice": "P7/S-57",
-  "state": "merged",
+  "state": "released",
   "branch": null,
   "pr": {
     "number": 204,
@@ -263,6 +263,15 @@
           "headSha": "ec6f7373c6a21c7adb4a3db5abe2f84d8a8ff33c"
         },
         "source": "host"
+      }
+    },
+    {
+      "from": "merged",
+      "to": "released",
+      "at": "2026-12-27T22:22:04.059Z",
+      "by": "cli",
+      "evidence": {
+        "release": "docs/releases/P7.md"
       }
     }
   ]

@@ -1,6 +1,6 @@
 {
   "slice": "P2/S-15",
-  "state": "merged",
+  "state": "released",
   "branch": null,
   "pr": {
     "number": 17,
@@ -42,6 +42,15 @@
           "headSha": "bbeddea165f3991bdfc8c0b4e34dda53902d5b3b"
         },
         "source": "host"
+      }
+    },
+    {
+      "from": "merged",
+      "to": "released",
+      "at": "2026-12-27T22:21:20.811Z",
+      "by": "cli",
+      "evidence": {
+        "release": "docs/releases/P2.md"
       }
     }
   ]
