@@ -517,3 +517,72 @@ test('an off-by-one is never planted in a block comment line or a template liter
   assert.equal(inTemplate.defect.line, 4);
   assert.equal(inTemplate.change['src/t.js'], 'export const msg = `first\nx < y\nlast`;\nexport const lt = (a, b) => a <= b;\n');
 });
+
+// P9/S-71 (REQ-6.2, D-123, issue #242): the swallowed-error planter skips a catch whose body holds
+// only comment lines or blank lines, as it skips an empty catch, and plants in the next catch that
+// holds code; a planted swallowed error differs from the reference in code, not only in comments.
+
+// The code of a file with comments, string contents and whitespace taken out.
+const codeOnly = (maskCode, text) => maskCode(text).replace(/\s+/g, '');
+
+test('a catch whose body holds only a comment gets no swallowed error and the next catch with code gets it', async () => {
+  const { plantDefect, maskCode } = await bench();
+  const commentOnly = [
+    'export function f(x) {',
+    '  try {',
+    '    return g(x);',
+    '  } catch (err) {',
+    '    // ignored: g fails on a cold cache',
+    '',
+    '  }',
+    '  return 0;',
+    '}',
+    '',
+  ];
+  const alone = plantDefect({ 'src/f.js': commentOnly.join('\n') }, 0, { kinds: ['swallowed-error'] });
+  assert.equal(alone, null, `a swallowed error was planted in a comment-only catch:\n${alone && alone.change['src/f.js']}`);
+
+  const src = [
+    ...commentOnly.slice(0, -2),
+    '  try {',
+    '    return h(x);',
+    '  } catch (err) {',
+    '    log(err);',
+    '    throw err;',
+    '  }',
+    '}',
+    '',
+  ].join('\n');
+  const planted = plantDefect({ 'src/f.js': src }, 0, { kinds: ['swallowed-error'] });
+  assert.ok(planted, 'no swallowed error planted in the catch that holds code');
+  assert.equal(planted.defect.kind, 'swallowed-error');
+  assert.equal(planted.defect.line, 10);
+  const out = planted.change['src/f.js'];
+  assert.ok(parsesAsModule(out), `the planted file does not parse:\n${out}`);
+  assert.match(out, /\/\/ ignored: g fails on a cold cache/, `the comment-only catch was changed:\n${out}`);
+  assert.doesNotMatch(out, /log\(err\)|throw err/, `the catch that holds code was not emptied:\n${out}`);
+  assert.notEqual(codeOnly(maskCode, out), codeOnly(maskCode, src), `the planted file differs only in comments:\n${out}`);
+});
+
+test('a swallowed error removes the code of a catch that holds a comment and a statement', async () => {
+  const { plantDefect, maskCode } = await bench();
+  const src = [
+    'export function f(x) {',
+    '  try {',
+    '    return g(x);',
+    '  } catch (err) {',
+    '    // the caller reads the code',
+    '    throw new Error(`f failed: ${err.message}`);',
+    '  }',
+    '}',
+    '',
+  ].join('\n');
+  const planted = plantDefect({ 'src/f.js': src }, 0, { kinds: ['swallowed-error'] });
+  assert.ok(planted, 'no swallowed error planted');
+  assert.equal(planted.defect.kind, 'swallowed-error');
+  assert.equal(planted.defect.line, 4);
+  const out = planted.change['src/f.js'];
+  assert.ok(parsesAsModule(out), `the planted file does not parse:\n${out}`);
+  assert.doesNotMatch(out, /throw new Error/, `the statement in the catch was kept:\n${out}`);
+  assert.notEqual(codeOnly(maskCode, out), codeOnly(maskCode, src), `the planted file differs only in comments:\n${out}`);
+});
