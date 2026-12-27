@@ -1,11 +1,11 @@
 {
   "slice": "P9/S-72",
-  "state": "ready",
+  "state": "merged",
   "branch": null,
   "pr": {
     "number": 268,
     "url": "https://github.com/adityapandya1/agentic-slicekit/pull/268",
-    "headSha": "e229e76bb71e87afea8c2302abfd7911d9543e4d"
+    "headSha": "e5d5f43c9fea8b3f47d1a550ac03981ba26e07e6"
   },
   "redCommit": "42858238a7e42c1d3a536b6a6d301d417b0b52db",
   "frozenTests": [
@@ -40,7 +40,7 @@
     "status": "success",
     "url": "https://github.com/adityapandya1/agentic-slicekit/actions/runs/52171513495"
   },
-  "mergedAt": null,
+  "mergedAt": "2026-12-27T21:08:59Z",
   "handoff": null,
   "history": [
     {
@@ -149,6 +149,21 @@
       "at": "2026-12-27T21:07:21.324Z",
       "by": "cli",
       "evidence": {}
+    },
+    {
+      "from": "ready",
+      "to": "merged",
+      "at": "2026-12-27T21:09:13.437Z",
+      "by": "sync",
+      "evidence": {
+        "mergedAt": "2026-12-27T21:08:59Z",
+        "pr": {
+          "number": 268,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/268",
+          "headSha": "e5d5f43c9fea8b3f47d1a550ac03981ba26e07e6"
+        },
+        "source": "host"
+      }
     }
   ]
 }
