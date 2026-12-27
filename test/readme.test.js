@@ -59,7 +59,7 @@ test('the README sections come in the order of D-98, with the status, scope, hoo
   assert.ok(readme.indexOf('<details>') > readme.indexOf('## Docs'), 'a <details> block comes before ## Docs');
   assert.equal((readme.match(/^<details>$/gm) ?? []).length, (readme.match(/^<\/details>$/gm) ?? []).length);
   const status = details('Status: preview');
-  assert.match(status, /Phases 1 to 5 work/);
+  assert.match(status, /Phases 1 to 9 work/);
   assert.match(status, /Phase 4/);
   assert.match(status, /git clone https:\/\/github\.com\/adityapandya1\/agentic-slicekit/);
   assert.match(status, /node bin\/slicekit\.js --version/);
@@ -116,7 +116,7 @@ test('Quick start gives the npm install and the status says the walkthrough runs
 test("the status names Phase 3's commands and the install uses --save-dev", () => {
   const status = details('Status: preview');
   const prose = status.replace(/\s+/g, ' ');
-  assert.match(prose, /Phases 1 to 5 work/);
+  assert.match(prose, /Phases 1 to 9 work/);
   for (const c of ['graph', 'trace', 'impact', 'history', 'uncovered', 'shipped', 'visualize']) assert.ok(status.includes(`\`${c}\``), c);
   assert.match(prose, /workspaces/);
   assert.match(prose, /Phase 5 is /);
@@ -179,7 +179,7 @@ test('docs/adapters.md names every hook subcommand in its exit path', () => {
 test('the status names Phase 5 as built and links the guide', () => {
   const status = details('Status: preview');
   const prose = status.replace(/\s+/g, ' ');
-  assert.match(prose, /Phases 1 to 5 work/);
+  assert.match(prose, /Phases 1 to 9 work/);
   assert.doesNotMatch(prose, /not built yet|will add|still to come/);
   // Phase 5's commands, each named as code.
   assert.match(prose, /Phase 5 is /);
@@ -463,4 +463,45 @@ test('What it covers has a Benchmark row', () => {
   assert.equal(bench.length, 1, `What it covers has ${bench.length} Benchmark rows, not one`);
   assert.match(bench[0][1] ?? '', /`slicekit bench[ `]/, `the Benchmark row names no slicekit bench command: ${bench[0].join(' | ')}`);
   assert.ok((bench[0][2] ?? '').length > 0, 'the Benchmark row says what you get');
+});
+
+// ---- P9/S-72 (REQ-5.7, D-98): the status names every phase up to the last one ----
+
+// The number of the last phase: the highest P<n> directory under docs/phases/.
+function lastPhase() {
+  const dirs = fs.readdirSync(new URL('../docs/phases/', import.meta.url));
+  const numbers = dirs.map((d) => /^P(\d+)-/.exec(d)?.[1]).filter(Boolean).map(Number);
+  assert.ok(numbers.length > 0, 'docs/phases/ holds no P<n>- directory');
+  return Math.max(...numbers);
+}
+
+// The sentence of `prose` that begins with `Phase <n>`, or null.
+function phaseSentence(prose, n) {
+  const sentences = prose.split(/(?<=[.!?])\s+(?=[A-Z`[(])/);
+  return sentences.find((s) => new RegExp(`^Phase ${n}\\b`).test(s)) ?? null;
+}
+
+test('the status names what phases 6 to 9 added', () => {
+  const prose = details('Status: preview').replace(/\s+/g, ' ');
+  const want = {
+    6: [/`docs\/guide\/`/, /guide/i, /generated/i],
+    7: [/`brief`/],
+    8: [/`next`/, /quick lane/i, /review budget/i],
+    9: [/`bench`/, /`models apply`/],
+  };
+  for (const [n, patterns] of Object.entries(want)) {
+    const s = phaseSentence(prose, n);
+    assert.ok(s, `the status has no sentence starting "Phase ${n}": ${prose}`);
+    for (const p of patterns) assert.match(s, p, `the Phase ${n} sentence does not match ${p}: ${s}`);
+  }
+});
+
+test('the status gives no phase count older than the last phase', () => {
+  const last = lastPhase();
+  assert.ok(last >= 9, `docs/phases/ ends at P${last}`);
+  const prose = details('Status: preview').replace(/\s+/g, ' ');
+  assert.match(prose, new RegExp(`Phases 1 to ${last} work`), `the status does not say Phases 1 to ${last} work`);
+  const stale = [...prose.matchAll(/Phases 1 to (\d+) work/g)].map((m) => Number(m[1])).filter((n) => n < last);
+  assert.deepEqual(stale, [], `the status gives a phase count older than Phase ${last}`);
+  assert.doesNotMatch(prose, /Phases 1 to 5 work/);
 });
