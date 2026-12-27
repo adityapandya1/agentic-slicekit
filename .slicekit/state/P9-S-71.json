@@ -14,7 +14,12 @@
       "name": "a swallowed error removes the code of a catch that holds a comment and a statement"
     }
   ],
-  "unfrozen": [],
+  "unfrozen": [
+    {
+      "file": "test/bench-pick.test.js",
+      "name": "a catch whose body holds only a comment gets no swallowed error and the next catch with code gets it"
+    }
+  ],
   "verdicts": [],
   "ci": null,
   "mergedAt": null,
@@ -49,6 +54,17 @@
       "at": "2026-12-27T08:55:28.452Z",
       "by": "cli",
       "evidence": {}
+    },
+    {
+      "from": "building",
+      "to": "building",
+      "at": "2026-12-27T09:00:18.583Z",
+      "by": "cli",
+      "evidence": {
+        "unfreeze": "test/bench-pick.test.js » a catch whose body holds only a comment gets no swallowed error and the next catch with code gets it",
+        "amendCommit": "5fb02ff2a6431251a3d2424855e6a787661a435f",
+        "reason": "the test expected planted line 10; the catch that holds code is on line 11 of its source"
+      }
     }
   ]
 }
