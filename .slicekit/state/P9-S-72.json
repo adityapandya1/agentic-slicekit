@@ -1,6 +1,6 @@
 {
   "slice": "P9/S-72",
-  "state": "draft-pr",
+  "state": "in-review",
   "branch": null,
   "pr": {
     "number": 268,
@@ -19,7 +19,15 @@
     }
   ],
   "unfrozen": [],
-  "verdicts": [],
+  "verdicts": [
+    {
+      "round": 1,
+      "path": ".slicekit/reviews/P9-S-72-r1.md",
+      "blockers": 0,
+      "independent": false,
+      "headSha": "e229e76bb71e87afea8c2302abfd7911d9543e4d"
+    }
+  ],
   "ci": null,
   "mergedAt": null,
   "handoff": null,
@@ -67,6 +75,20 @@
           "url": "https://github.com/adityapandya1/agentic-slicekit/pull/268",
           "headSha": "e229e76bb71e87afea8c2302abfd7911d9543e4d",
           "title": "[P9/S-72] README status"
+        }
+      }
+    },
+    {
+      "from": "draft-pr",
+      "to": "in-review",
+      "at": "2026-12-27T20:47:21.060Z",
+      "by": "cli",
+      "evidence": {
+        "verdict": {
+          "round": 1,
+          "path": ".slicekit/reviews/P9-S-72-r1.md",
+          "blockers": 0,
+          "independent": false
         }
       }
     }
