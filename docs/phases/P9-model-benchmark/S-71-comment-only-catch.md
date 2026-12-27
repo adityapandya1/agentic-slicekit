@@ -21,6 +21,8 @@ decisions: [D-123]
 | `bench-pick.test.js » a catch whose body holds only a comment gets no swallowed error and the next catch with code gets it` | negative | REQ-6.2 |
 | `bench-pick.test.js » a swallowed error removes the code of a catch that holds a comment and a statement` | happy | REQ-6.2 |
 
+Amended: `bench-pick.test.js » a catch whose body holds only a comment gets no swallowed error and the next catch with code gets it` expected the planted line 10; the catch that holds code is on line 11 of its source, so the expected line is 11.
+
 ## Expected changes
 
 `src/bench/plant.js`, tests.
