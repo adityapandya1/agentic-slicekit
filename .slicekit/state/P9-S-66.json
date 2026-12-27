@@ -1,6 +1,6 @@
 {
   "slice": "P9/S-66",
-  "state": "merged",
+  "state": "released",
   "branch": null,
   "pr": {
     "number": 244,
@@ -285,6 +285,15 @@
           "headSha": "b1dfffce075ac7bd3ab9d407e95ccbd9b848d341"
         },
         "source": "host"
+      }
+    },
+    {
+      "from": "merged",
+      "to": "released",
+      "at": "2026-12-27T16:43:53.631Z",
+      "by": "cli",
+      "evidence": {
+        "release": "docs/releases/P9.md"
       }
     }
   ]
