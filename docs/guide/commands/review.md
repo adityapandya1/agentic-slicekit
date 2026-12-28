@@ -8,7 +8,7 @@ Checks out a pull request's head for an independent review.
 slicekit review start <PR>
 ```
 
-`review start <PR>` checks out the pull request's head in a fresh worktree, `.worktrees/review-P<n>-S-<nn>`, on `slice/P<n>-S-<nn>-review`, which pushes to the slice branch. It prints four lines: `slice`, `worktree`, `round` and `verdict`.
+`review start <PR>` checks out the pull request's head in a fresh worktree, `.worktrees/review-P<n>-S-<nn>`, on `slice/P<n>-S-<nn>-review`, which pushes to the slice branch. The worktree is made under the main checkout, the first entry of `git worktree list`, also when the command runs from a slice worktree; the verdict path is under the main checkout too. It prints four lines: `slice`, `worktree`, `round` and `verdict`.
 
 It refuses a pull request that is not open, not a slice pull request or from a fork, and a review worktree with uncommitted changes. A refusal that the head `is not origin/<branch>` can be a push the git host has not seen yet: try once more after a minute.
 

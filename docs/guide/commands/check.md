@@ -38,7 +38,7 @@ The rules, each with a page of its own:
 
 A rule that crashes, or whose ID another rule already took, is a blocking finding: the gate never passes because a rule did not run.
 
-The Stop hook runs `check` when the agent tries to end a turn and blocks the turn while it is red. CI runs `check --ci` on every pull request. `build pr` runs it before every push.
+The Stop hook runs `check` when the agent tries to end a turn and blocks the turn while it is red. On the default branch, a `queue` finding whose state file is ahead of its `BUILD.md` row is printed as waiting on the sync pull request and does not block the turn (D-138); every other finding blocks, and `check` itself still fails on it. CI runs `check --ci` on every pull request. `build pr` runs it before every push.
 
 ## What it reads and writes
 

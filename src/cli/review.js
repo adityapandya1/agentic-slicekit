@@ -10,6 +10,7 @@ import { GitHostError } from '../adapters/githost/errors.js';
 import { LockError, TransitionError } from '../state/index.js';
 import { startReview } from '../build/review.js';
 import { BuildError } from '../build/worktree.js';
+import { mainCheckout } from '../worktrees.js';
 
 const SUBCOMMANDS = ['start'];
 const USAGE = 'review start <PR>';
@@ -19,8 +20,11 @@ function usage(io) {
   return 2;
 }
 
-function start(root, io, positionals) {
+function start(cwd, io, positionals) {
   if (positionals.length !== 1 || !/^[1-9]\d*$/.test(positionals[0])) return usage(io);
+  // From any worktree, the review worktree and its verdict path are made under the main checkout
+  // (issue #260), the only place an independent verdict is recorded from (D-39).
+  const root = mainCheckout(cwd);
   const cfg = loadConfig(root);
   const host = getHost(cfg, io.env ?? process.env, root);
   const r = startReview(root, cfg, host, Number(positionals[0]));

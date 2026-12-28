@@ -12,7 +12,16 @@ import path from 'node:path';
 import { handle, MAX_LINES } from '../../src/hooks/stop.js';
 import { runHook, block, HOOK_NAMES } from '../../src/hooks/io.js';
 import { check } from '../../src/check/index.js';
-import { defaultConfig } from '../../src/config.js';
+import { defaultConfig, loadConfig } from '../../src/config.js';
+import { init } from '../../src/init.js';
+import { git } from '../../src/git.js';
+import { setState } from '../../src/state/index.js';
+import { renderBuild } from '../../src/state/build.js';
+import { buildContext } from '../../src/check/context.js';
+import queue from '../../src/check/rules/queue.js';
+import { makeRepo } from '../helpers/tmp-repo.js';
+import { writeSliceFixtures } from '../helpers/slice-fixture.js';
+import { commitAll } from '../helpers/build-flow.js';
 
 const SENTENCE = 'Fix them; do not raise a baseline.';
 
@@ -118,6 +127,88 @@ test('through runHook: not a slicekit project answers {}', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slicekit-noproj-'));
   const r = await runHook('stop', { stdin: JSON.stringify({ session_id: 's1', stop_hook_active: false, cwd: dir }), env: {} });
   assert.deepEqual(r, { stdout: '{}', code: 0, stderr: '' });
+});
+
+// ---- P9/S-73: the red window between a slice merge and its sync merge (REQ-3.7, D-131, D-138) ----
+
+const MERGED_PR = { number: 15, url: 'http://x/15', headSha: 'abc1234', title: '[P1/S-02] x' };
+
+// An initialised repo on main with three slices and a BUILD.md written from them, committed; then
+// P1/S-02's state file set to merged and committed, so the state is ahead of its BUILD.md row.
+function redWindow() {
+  const repo = makeRepo();
+  init(repo.root, { name: 'demo', shape: 'backend' });
+  const ids = writeSliceFixtures(repo.root, 3);
+  const cfg = loadConfig(repo.root);
+  const build = path.join(repo.root, 'BUILD.md');
+  fs.writeFileSync(build, renderBuild(repo.root, cfg, fs.existsSync(build) ? fs.readFileSync(build, 'utf8') : ''));
+  commitAll(repo.root, 'plan');
+  setState(repo.root, cfg, ids[1], 'merged', { backfill: true, source: 'host', pr: MERGED_PR, mergedAt: '2026-10-24T00:00:00Z' });
+  commitAll(repo.root, 'P1/S-02 merged');
+  return { root: repo.root, cfg, ids, cleanup: repo.cleanup };
+}
+
+// Every string a hook output holds, at any depth.
+const texts = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(texts) : []);
+
+// The queue finding lines the real check prints for the root.
+const queueLines = (root) => {
+  const r = check(root, { ci: false, env: {}, rules: [queue] });
+  return r.lines.slice(0, r.findings.length);
+};
+
+// REQ-3.7
+test('on the default branch a queue finding ahead of BUILD.md waits on the sync and does not block', async () => {
+  const w = redWindow();
+  try {
+    const result = check(w.root, { ci: false, env: {}, rules: [queue] });
+    // slicekit check still fails on it: the red window of D-131 stays visible.
+    assert.notEqual(result.exitCode, 0);
+    const lines = queueLines(w.root);
+    assert.equal(lines.length, 1, lines.join('\n'));
+    assert.match(lines[0], /P1\/S-02/);
+
+    const r = await stop(w.root, {}, checkWith([queue]));
+    assert.notEqual(r.decision, 'block', JSON.stringify(r));
+    const printed = texts(r).join('\n');
+    assert.ok(printed.includes(lines[0]), printed);
+    assert.match(printed, /sync pull request/);
+  } finally {
+    w.cleanup();
+  }
+});
+
+// REQ-3.7
+test('a queue finding on a slice branch still blocks', async () => {
+  const w = redWindow();
+  try {
+    // The finding the queue rule gives on main, reported on a slice branch.
+    const found = queue.run(buildContext(w.root, w.cfg)).map((f) => ({ ...f }));
+    assert.equal(found.length, 1);
+    git(w.root, ['switch', '-q', '-c', 'slice/P1-S-03-a']);
+    const sliceQueue = { id: 'queue', blocking: true, ratchet: false, run: () => found.map((f) => ({ ...f })) };
+    const line = `queue ${found[0].file}:${found[0].line} ${found[0].message}`;
+
+    const r = await stop(w.root, {}, checkWith([sliceQueue]));
+    assert.equal(r.decision, 'block', JSON.stringify(r));
+    assert.ok(r.reason.includes(line), r.reason);
+  } finally {
+    w.cleanup();
+  }
+});
+
+// REQ-3.7
+test('any other finding on the default branch still blocks', async () => {
+  const w = redWindow();
+  try {
+    const r = await stop(w.root, {}, checkWith([queue, ruleWith(1)]));
+    assert.equal(r.decision, 'block', JSON.stringify(r));
+    assert.ok(r.reason.startsWith('slicekit check failed:\n'), r.reason);
+    assert.ok(r.reason.includes('fake src/f1.js:1 problem 1'), r.reason);
+    assert.ok(r.reason.endsWith(`\n${SENTENCE}`), r.reason);
+  } finally {
+    w.cleanup();
+  }
 });
 
 test('every one of C-3\'s eight hook names resolves to a module file with a handle export', async () => {

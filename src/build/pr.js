@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { check } from '../check/index.js';
 import { buildTestCommand } from '../config.js';
-import { git, headSha, pushBranch, pushTarget } from '../git.js';
+import { GitError, git, headSha, pushBranch, pushTarget } from '../git.js';
+import { blankCodeSpans } from '../markdown.js';
 import { stateFileName } from '../ids.js';
 import { kitPaths } from '../paths.js';
 import { openOrUpdate } from '../pr.js';
@@ -131,6 +132,34 @@ function assertNoOverlap(wt, cfg, id) {
   if (defects.length > 0) throw new BuildError(defects.map((d) => planDefectLine(id, d)).join('\n'));
 }
 
+// The slice's own pending markers left in the files of its branch (issue #261): each defers a path
+// the slice itself promised to create, so a slice that still holds one has not done what it said.
+// A marker quoted in a code span is text about the marker and does not count. -> ['<file>:<line>'].
+function ownPendingMarkers(wt, id) {
+  let out;
+  try {
+    out = git(wt, ['grep', '-n', '-I', '--fixed-strings', '-e', 'slicekit:pending', '--', '.']);
+  } catch (e) {
+    // git grep exits 1, with nothing on stderr, when nothing matches; any other failure is raised.
+    if (e instanceof GitError && e.stderr === '') return [];
+    throw e;
+  }
+  const found = [];
+  for (const raw of out.split('\n')) {
+    const m = /^(.*?):(\d+):(.*)$/.exec(raw);
+    if (!m) continue;
+    const ids = [...blankCodeSpans(m[3]).matchAll(/<!--\s*slicekit:pending\s+(P\d+\/S-\d{2})\s*-->/g)].map((x) => x[1]);
+    if (ids.includes(id)) found.push(`${m[1]}:${m[2]}`);
+  }
+  return found;
+}
+
+function assertNoOwnPending(wt, id) {
+  const found = ownPendingMarkers(wt, id);
+  if (found.length === 0) return;
+  throw new BuildError([`${id} still holds its own slicekit:pending markers; create the paths they defer and remove each marker:`, ...found].join('\n'));
+}
+
 function checkClean(wt, env) {
   const result = check(wt, { env });
   if (result.exitCode === 0) return;
@@ -153,6 +182,7 @@ export function openSlicePr(root, cfg, host, id, { notes, worktree, env = proces
   const { target } = pushTarget(wt);
   assertNotBehind(wt, held.branch, id);
   cleanOrFinish(wt, cfg, id, current);
+  assertNoOwnPending(wt, id);
   // After a verdict, a return to draft-pr needs a new head (the state refuses the same one): refused
   // here, before the push, rather than after it.
   const afterReview = current.state !== 'building' && current.state !== 'draft-pr';

@@ -66,3 +66,15 @@ export function isReviewWorktreeAt(dir, id) {
   if (!main || !me) return false;
   return me.branch === reviewBranch(addr) && samePath(me.path, reviewWorktreeDir(main, addr)) && !samePath(me.path, worktreeDir(main, addr));
 }
+
+// The main checkout of the repository `dir` belongs to: the first entry of `git worktree list`, so a
+// command run from a slice worktree makes its own worktrees where one run from the main checkout does.
+// Outside a repository, `dir` itself: the caller's own refusal then names what is missing.
+export function mainCheckout(dir) {
+  try {
+    return listWorktrees(dir)[0]?.path ?? dir;
+  } catch (e) {
+    if (e instanceof GitError) return dir;
+    throw e;
+  }
+}

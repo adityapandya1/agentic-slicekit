@@ -1,0 +1,126 @@
+{
+  "slice": "P9/S-73",
+  "state": "draft-pr",
+  "branch": null,
+  "pr": {
+    "number": 272,
+    "url": "https://github.com/adityapandya1/agentic-slicekit/pull/272",
+    "headSha": "f5a1e3a5b18700d0b940c86ea34c3b546e78a09b"
+  },
+  "redCommit": "d0daac95d970f402219e72fe144a4274c1e1af09",
+  "frozenTests": [
+    {
+      "file": "test/review-worktree.test.js",
+      "name": "review start run from a slice worktree creates the review worktree under the main checkout"
+    },
+    {
+      "file": "test/review-worktree.test.js",
+      "name": "review start run from the main checkout still creates the review worktree there"
+    },
+    {
+      "file": "test/pr.test.js",
+      "name": "build pr refuses while the slice's own pending marker remains and names its file and line"
+    },
+    {
+      "file": "test/pr.test.js",
+      "name": "a pending marker naming another slice does not stop build pr"
+    },
+    {
+      "file": "test/hooks/stop.test.js",
+      "name": "on the default branch a queue finding ahead of BUILD.md waits on the sync and does not block"
+    },
+    {
+      "file": "test/hooks/stop.test.js",
+      "name": "a queue finding on a slice branch still blocks"
+    },
+    {
+      "file": "test/hooks/stop.test.js",
+      "name": "any other finding on the default branch still blocks"
+    }
+  ],
+  "unfrozen": [],
+  "verdicts": [],
+  "ci": null,
+  "mergedAt": null,
+  "handoff": null,
+  "history": [
+    {
+      "from": "todo",
+      "to": "tests-red",
+      "at": "2026-12-27T23:29:49.538Z",
+      "by": "cli",
+      "evidence": {
+        "commit": "d0daac95d970f402219e72fe144a4274c1e1af09",
+        "testExit": 1,
+        "tests": [
+          "test/review-worktree.test.js",
+          "test/pr.test.js",
+          "test/hooks/stop.test.js"
+        ],
+        "frozen": [
+          {
+            "file": "test/review-worktree.test.js",
+            "name": "review start run from a slice worktree creates the review worktree under the main checkout"
+          },
+          {
+            "file": "test/review-worktree.test.js",
+            "name": "review start run from the main checkout still creates the review worktree there"
+          },
+          {
+            "file": "test/pr.test.js",
+            "name": "build pr refuses while the slice's own pending marker remains and names its file and line"
+          },
+          {
+            "file": "test/pr.test.js",
+            "name": "a pending marker naming another slice does not stop build pr"
+          },
+          {
+            "file": "test/hooks/stop.test.js",
+            "name": "on the default branch a queue finding ahead of BUILD.md waits on the sync and does not block"
+          },
+          {
+            "file": "test/hooks/stop.test.js",
+            "name": "a queue finding on a slice branch still blocks"
+          },
+          {
+            "file": "test/hooks/stop.test.js",
+            "name": "any other finding on the default branch still blocks"
+          }
+        ]
+      }
+    },
+    {
+      "from": "tests-red",
+      "to": "building",
+      "at": "2026-12-27T23:29:50.384Z",
+      "by": "cli",
+      "evidence": {}
+    },
+    {
+      "from": "building",
+      "to": "building",
+      "at": "2026-12-28T00:04:29.549Z",
+      "by": "cli",
+      "evidence": {
+        "amendCommit": "147a2c0b3c2dcdff15f28e1c803bda764725f042",
+        "reason": "the guide script has no --write flag; it writes the page when run with no flag"
+      }
+    },
+    {
+      "from": "building",
+      "to": "draft-pr",
+      "at": "2026-12-28T00:18:56.513Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 272,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/272",
+          "headSha": "f5a1e3a5b18700d0b940c86ea34c3b546e78a09b",
+          "title": "[P9/S-73] Loop fixes"
+        }
+      }
+    }
+  ]
+}
