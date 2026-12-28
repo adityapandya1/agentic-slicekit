@@ -1,8 +1,12 @@
 {
   "slice": "P9/S-73",
-  "state": "building",
+  "state": "draft-pr",
   "branch": null,
-  "pr": null,
+  "pr": {
+    "number": 272,
+    "url": "https://github.com/adityapandya1/agentic-slicekit/pull/272",
+    "headSha": "f5a1e3a5b18700d0b940c86ea34c3b546e78a09b"
+  },
   "redCommit": "d0daac95d970f402219e72fe144a4274c1e1af09",
   "frozenTests": [
     {
@@ -100,6 +104,22 @@
       "evidence": {
         "amendCommit": "147a2c0b3c2dcdff15f28e1c803bda764725f042",
         "reason": "the guide script has no --write flag; it writes the page when run with no flag"
+      }
+    },
+    {
+      "from": "building",
+      "to": "draft-pr",
+      "at": "2026-12-28T00:18:56.513Z",
+      "by": "cli",
+      "evidence": {
+        "testExit": 0,
+        "checkExit": 0,
+        "pr": {
+          "number": 272,
+          "url": "https://github.com/adityapandya1/agentic-slicekit/pull/272",
+          "headSha": "f5a1e3a5b18700d0b940c86ea34c3b546e78a09b",
+          "title": "[P9/S-73] Loop fixes"
+        }
       }
     }
   ]
