@@ -91,6 +91,16 @@
       "at": "2026-12-27T23:29:50.384Z",
       "by": "cli",
       "evidence": {}
+    },
+    {
+      "from": "building",
+      "to": "building",
+      "at": "2026-12-28T00:04:29.549Z",
+      "by": "cli",
+      "evidence": {
+        "amendCommit": "147a2c0b3c2dcdff15f28e1c803bda764725f042",
+        "reason": "the guide script has no --write flag; it writes the page when run with no flag"
+      }
     }
   ]
 }
