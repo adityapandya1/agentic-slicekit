@@ -57,7 +57,7 @@ decisions: [D-104, D-131, D-138]
 
 ### Task 4: Guide pages
 
-- [ ] Update the three guide pages and run `node scripts/guide-html.js --write`, then `--check` → exit 0; `node bin/slicekit.js check` → `0 findings`.
+- [ ] Update the three guide pages and run `node scripts/guide-html.js`, then `node scripts/guide-html.js --check` → exit 0; `node bin/slicekit.js check` → `0 findings`.
 
 ## Notes
 
